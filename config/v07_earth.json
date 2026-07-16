@@ -1,0 +1,29 @@
+{
+  "model": "v0.7-earth-invariant-fixes",
+  "grid": {
+    "width": 360,
+    "height": 180
+  },
+  "paths": {
+    "output_dir": "outputs/v07_earth",
+    "archive": "outputs/earth_climate_benchmark_v07.zip"
+  },
+  "earth": {
+    "global_mean_c": 14.2,
+    "axial_tilt_deg": 23.44,
+    "target_land_precip_mm": 730.0,
+    "months": 12,
+    "iterations": 40
+  },
+  "dynamics": {
+    "monsoon_strength": 2.8,
+    "subsidence_strength": 1.05,
+    "land_decay": 0.021
+  },
+  "changes_from_v06": [
+    "Monthly precipitation is stored as monthly totals and sums exactly to annual precipitation.",
+    "Mediterranean classification only examines cells still unclassified after tropical classes.",
+    "Continental TC cells are no longer overwritten by the BC fallback."
+  ]
+}
+
