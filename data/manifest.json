@@ -1,0 +1,17 @@
+{
+  "generated_by": "scripts/bootstrap_processed_inputs.py",
+  "datasets": [
+    {
+      "path": "data/processed/earth_geography_1deg.npz",
+      "sha256": "69e9a53344124396e8079dd60d27b2bcf79b42401342cac74ac2b486926d6bde",
+      "source": "02_current_models/v06_earth/earth_model_v06.npz",
+      "derivation": "land, ocean, elevation and coordinates copied without resampling"
+    },
+    {
+      "path": "data/processed/shukkai_geography_1deg_inferred.npz",
+      "sha256": "6914e76e2378f5ed1385d5730da137a3eeec4127a8b8d79d799b98b78fd4650d",
+      "source": "02_current_models/v05_shukkai/climate_model_v05.npz",
+      "derivation": "land and elevation copied without resampling; ocean is logical complement; SST anomaly remains inferred at runtime"
+    }
+  ]
+}

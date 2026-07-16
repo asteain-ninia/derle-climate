@@ -1,0 +1,36 @@
+{
+  "model": "v0.5-portable-reconstruction",
+  "grid": {
+    "width": 360,
+    "height": 180
+  },
+  "paths": {
+    "earth_geography": "data/processed/earth_geography_1deg.npz",
+    "shukkai_geography": "data/processed/shukkai_geography_1deg_inferred.npz",
+    "output_dir": "outputs/v05_shukkai_reconstructed",
+    "archive": "outputs/shukkai_climate_v05_reconstructed.zip"
+  },
+  "earth_benchmark": {
+    "global_mean_c": 14.2,
+    "axial_tilt_deg": 23.44,
+    "target_land_precip_mm": 730.0,
+    "iterations": 38
+  },
+  "shukkai": {
+    "global_mean_c": 8.0,
+    "axial_tilt_deg": 19.505,
+    "target_land_precip_mm": 690.0,
+    "iterations": 45,
+    "bathymetry_scenarios": [
+      "shallow_shelf",
+      "rift_trench",
+      "deep_strait"
+    ]
+  },
+  "provenance": {
+    "land_elevation": "Extracted without resampling from 02_current_models/v05_shukkai/climate_model_v05.npz",
+    "sst_anomaly": "Original climate_model_v03.npz was absent from the handoff; deterministically reconstructed with currents(land, ocean).",
+    "warning": "This run is portable but is not claimed to be bit-for-bit identical to the archived v0.5 Shukkai output."
+  }
+}
+

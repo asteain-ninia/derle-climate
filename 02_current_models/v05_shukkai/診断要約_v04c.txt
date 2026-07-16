@@ -1,0 +1,45 @@
+地球ベンチマーク広域一致率: 62.5% (10/16)
+
+サハラ: 期待=arid, 予測=HD, P=129mm, T=18.2℃, OK
+アラビア: 期待=arid, 予測=CS, P=407mm, T=16.5℃, OK
+華南・華中: 期待=humid, 予測=MW, P=1033mm, T=15.5℃, OK
+米国南東部: 期待=humid, 予測=MW, P=1491mm, T=17.0℃, OK
+アタカマ: 期待=arid, 予測=TU, P=33mm, T=3.0℃, MISS
+ナミブ: 期待=arid, 予測=HD, P=89mm, T=18.2℃, OK
+アマゾン: 期待=tropical_wet, 予測=MO, P=1062mm, T=26.4℃, MISS
+コンゴ: 期待=tropical_wet, 予測=HS, P=578mm, T=26.3℃, MISS
+インド中部: 期待=monsoon, 予測=MW, P=1083mm, T=13.9℃, OK
+西欧: 期待=temperate_humid, 予測=BC, P=1224mm, T=6.5℃, OK
+中央アジア: 期待=arid, 予測=CS, P=272mm, T=9.0℃, OK
+東パタゴニア: 期待=arid, 予測=TU, P=35mm, T=-1.5℃, MISS
+西チリ: 期待=humid, 予測=IC, P=1759mm, T=-7.3℃, OK
+豪州内陸: 期待=arid, 予測=MW, P=934mm, T=18.2℃, MISS
+日本: 期待=humid, 予測=MW, P=984mm, T=9.5℃, OK
+カリフォルニア: 期待=seasonal, 予測=MW, P=3058mm, T=8.6℃, MISS
+
+出界地域診断
+
+ウィル中核
+  shallow_shelf: P=559mm, T=12.0℃, 乾燥帯=58.2%, 地点=CD
+  rift_trench: P=544mm, T=12.0℃, 乾燥帯=58.2%, 地点=CD
+  deep_strait: P=533mm, T=11.9℃, 乾燥帯=58.9%, 地点=CD
+
+シャンテリャ本体
+  shallow_shelf: P=874mm, T=9.7℃, 乾燥帯=23.3%, 地点=MW
+  rift_trench: P=878mm, T=9.7℃, 乾燥帯=23.9%, 地点=MW
+  deep_strait: P=881mm, T=9.8℃, 乾燥帯=23.9%, 地点=MW
+
+イノン・保護領周辺
+  shallow_shelf: P=130mm, T=-1.5℃, 乾燥帯=5.1%, 地点=TU
+  rift_trench: P=110mm, T=-2.3℃, 乾燥帯=0.9%, 地点=TU
+  deep_strait: P=98mm, T=-2.9℃, 乾燥帯=0.0%, 地点=TU
+
+デーレ中核
+  shallow_shelf: P=1081mm, T=11.8℃, 乾燥帯=11.0%, 地点=MW
+  rift_trench: P=1068mm, T=11.8℃, 乾燥帯=12.7%, 地点=MW
+  deep_strait: P=1059mm, T=11.8℃, 乾燥帯=13.5%, 地点=MW
+
+ウィル地域ポリゴン
+  shallow_shelf: P=638mm, T=11.6℃, 乾燥帯=47.1%, 地点=CD
+  rift_trench: P=630mm, T=11.6℃, 乾燥帯=47.5%, 地点=CD
+  deep_strait: P=624mm, T=11.6℃, 乾燥帯=47.3%, 地点=CD

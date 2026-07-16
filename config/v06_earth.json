@@ -1,0 +1,24 @@
+{
+  "model": "v0.6-earth-calibration",
+  "grid": {
+    "width": 360,
+    "height": 180
+  },
+  "paths": {
+    "output_dir": "outputs/v06_earth",
+    "archive": "outputs/earth_climate_benchmark_v06.zip"
+  },
+  "earth": {
+    "global_mean_c": 14.2,
+    "axial_tilt_deg": 23.44,
+    "target_land_precip_mm": 730.0,
+    "months": 12,
+    "iterations": 40
+  },
+  "dynamics": {
+    "monsoon_strength": 2.8,
+    "subsidence_strength": 1.05,
+    "land_decay": 0.021
+  }
+}
+

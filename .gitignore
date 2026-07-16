@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+build/
+
+# Generated model products. Keep reference outputs under 02_current_models/.
+outputs/*
+!outputs/.gitkeep
+
+# Downloaded datasets are rebuilt from data/manifest.json.
+data/raw/*
+!data/raw/.gitkeep
+
