@@ -1,0 +1,30 @@
+{
+  "model": "v0.9-earth-temperature-namespace-fix",
+  "grid": {
+    "width": 360,
+    "height": 180
+  },
+  "paths": {
+    "earth_geography": "data/processed/etopo2022_surface_1deg.npz",
+    "output_dir": "outputs/v09_earth",
+    "archive": "outputs/earth_climate_benchmark_v09.zip"
+  },
+  "earth": {
+    "global_mean_c": 14.2,
+    "axial_tilt_deg": 23.44,
+    "target_land_precip_mm": 730.0,
+    "months": 12,
+    "iterations": 40
+  },
+  "dynamics": {
+    "monsoon_strength": 2.8,
+    "subsidence_strength": 1.05,
+    "land_decay": 0.021
+  },
+  "changes_from_v08": [
+    "Patch the temperature function in simulate.__globals__, the namespace actually used by the dynamically loaded legacy solver.",
+    "Restore the original function after every run and verify this behavior with a regression test.",
+    "No terrain, moisture, classification, or calibration parameter changed."
+  ]
+}
+
