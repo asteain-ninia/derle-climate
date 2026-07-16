@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "name": "earth_climate_audit_regions_v1",
+  "crs": {"type": "name", "properties": {"name": "EPSG:4326"}},
+  "features": [
+    {"type": "Feature", "properties": {"id": "sahara", "name_ja": "サハラ"}, "geometry": {"type": "Polygon", "coordinates": [[[-17,16],[35,16],[35,33],[-17,33],[-17,16]]]}},
+    {"type": "Feature", "properties": {"id": "western_sahara", "name_ja": "西サハラ"}, "geometry": {"type": "Polygon", "coordinates": [[[-18,20],[-5,20],[-5,30],[-18,30],[-18,20]]]}},
+    {"type": "Feature", "properties": {"id": "arabia", "name_ja": "アラビア半島"}, "geometry": {"type": "Polygon", "coordinates": [[[35,12],[60,12],[60,32],[35,32],[35,12]]]}},
+    {"type": "Feature", "properties": {"id": "congo", "name_ja": "コンゴ盆地"}, "geometry": {"type": "Polygon", "coordinates": [[[12,-8],[32,-8],[32,8],[12,8],[12,-8]]]}},
+    {"type": "Feature", "properties": {"id": "amazon", "name_ja": "アマゾン盆地"}, "geometry": {"type": "Polygon", "coordinates": [[[-75,-15],[-50,-15],[-50,5],[-75,5],[-75,-15]]]}},
+    {"type": "Feature", "properties": {"id": "australia_interior", "name_ja": "豪州内陸"}, "geometry": {"type": "Polygon", "coordinates": [[[120,-35],[145,-35],[145,-15],[120,-15],[120,-35]]]}},
+    {"type": "Feature", "properties": {"id": "california", "name_ja": "カリフォルニア"}, "geometry": {"type": "Polygon", "coordinates": [[[-125,32],[-114,32],[-114,42],[-125,42],[-125,32]]]}},
+    {"type": "Feature", "properties": {"id": "mediterranean", "name_ja": "地中海域"}, "geometry": {"type": "Polygon", "coordinates": [[[-6,30],[37,30],[37,46],[-6,46],[-6,30]]]}},
+    {"type": "Feature", "properties": {"id": "balkans", "name_ja": "バルカン"}, "geometry": {"type": "Polygon", "coordinates": [[[15,38],[30,38],[30,48],[15,48],[15,38]]]}},
+    {"type": "Feature", "properties": {"id": "europe_russia", "name_ja": "ヨーロッパ・ロシア"}, "geometry": {"type": "Polygon", "coordinates": [[[20,45],[180,45],[180,75],[20,75],[20,45]]]}},
+    {"type": "Feature", "properties": {"id": "western_siberia", "name_ja": "西シベリア"}, "geometry": {"type": "Polygon", "coordinates": [[[60,50],[90,50],[90,70],[60,70],[60,50]]]}},
+    {"type": "Feature", "properties": {"id": "southern_eastern_siberia", "name_ja": "南部・東部シベリア"}, "geometry": {"type": "Polygon", "coordinates": [[[90,45],[150,45],[150,68],[90,68],[90,45]]]}},
+    {"type": "Feature", "properties": {"id": "east_asia", "name_ja": "東アジア"}, "geometry": {"type": "Polygon", "coordinates": [[[100,20],[145,20],[145,50],[100,50],[100,20]]]}}
+  ]
+}
