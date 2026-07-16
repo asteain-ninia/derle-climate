@@ -39,6 +39,7 @@ REGIONS = ROOT / "config" / "earth_regions.geojson"
 MODELS = {
     "v06": ROOT / "02_current_models" / "v06_earth" / "earth_model_v06.npz",
     "v07": ROOT / "outputs" / "v07_earth" / "earth_model_v07.npz",
+    "v08": ROOT / "outputs" / "v08_earth" / "earth_model_v08.npz",
 }
 
 
@@ -126,7 +127,7 @@ def plot_comparison(arrays: dict[str, np.ndarray], result: dict[str, object], pa
         [140,107,177],[84,39,143],[189,189,189],[247,247,247],[127,79,36],
     ], dtype=np.uint8)
     fig, axes = plt.subplots(2, 1, figsize=(15, 12), dpi=150)
-    for ax, key, title in ((axes[0], "observed", "観測 Köppen–Geiger 1991–2020（15分類へ集約）"), (axes[1], "predicted", "出界モデル地球ベンチマーク v0.7")):
+    for ax, key, title in ((axes[0], "observed", "観測 Köppen–Geiger 1991–2020（15分類へ集約）"), (axes[1], "predicted", f"出界モデル地球ベンチマーク {result['model']}")):
         classes = arrays[key]
         rgb = np.full((*classes.shape, 3), [84,110,181], dtype=np.uint8)
         valid = arrays["valid"]
@@ -146,14 +147,16 @@ def plot_comparison(arrays: dict[str, np.ndarray], result: dict[str, object], pa
 
 
 def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
+    versions = list(results)
+    latest = versions[-1]
     lines = [
         "# 地球観測ラスター評価",
         "",
         "観測正解は Beck et al. (2023) Köppen–Geiger Figshare v2（2026-01-14訂正版、1991–2020、1°）。",
         "気温・降水は同データセットの観測ベース月別 climatology、標高比較は NOAA ETOPO 2022 を使用する。",
         "",
-        "| 指標 | v0.6 | v0.7 |",
-        "|---|---:|---:|",
+        "| 指標 | " + " | ".join(versions) + " |",
+        "|---|" + "---:|" * len(versions),
     ]
     for label, path_keys, percent in (
         ("15分類 面積重み付き一致率", ("detailed", "accuracy"), True),
@@ -166,12 +169,12 @@ def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
         ("標高 RMSE m", ("elevation_m", "rmse"), False),
     ):
         values = []
-        for version in ("v06", "v07"):
+        for version in versions:
             value = results[version][path_keys[0]][path_keys[1]]
             values.append(f"{value*100:.2f}%" if percent else f"{value:.1f}")
-        lines.append(f"| {label} | {values[0]} | {values[1]} |")
-    lines.extend(["", "## v0.7 重点地域", "", "| 地域 | 15分類一致率 | 観測上位 | 予測上位 |", "|---|---:|---|---|"])
-    for region in results["v07"]["regions"].values():
+        lines.append(f"| {label} | " + " | ".join(values) + " |")
+    lines.extend(["", f"## {latest} 重点地域", "", "| 地域 | 15分類一致率 | 観測上位 | 予測上位 |", "|---|---:|---|---|"])
+    for region in results[latest]["regions"].values():
         observed_top = sorted(region["observed_pct"].items(), key=lambda item: item[1], reverse=True)[:3]
         predicted_top = sorted(region["predicted_pct"].items(), key=lambda item: item[1], reverse=True)[:3]
         fmt = lambda values: ", ".join(f"{code} {value:.1f}%" for code, value in values)
@@ -183,7 +186,7 @@ def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
         "- 15分類は観測30 Köppen–Geigerクラスを本プロジェクトの15コードへ事前定義で集約した比較。",
         "- 大区分Hはモデル独自の高山帯ALで、観測側に対応クラスがないため予測時は誤差として扱う。",
         "- 地域は `config/earth_regions.geojson` の監査用暫定ポリゴン。政治境界・自然地域の厳密境界ではない。",
-        "- v0.6/v0.7本体は疑似標高を使う。ETOPO 2022との標高誤差をここで初めて定量化し、次モデルで置換する。",
+        "- v0.6/v0.7は疑似標高、v0.8は同じ物理パラメータでETOPO 2022へ置換した比較。",
         "- v0.6の月降水は単位契約が壊れているため、月別降水誤差は計算しない。",
         "- データ: [Beck et al. Figshare v2](https://doi.org/10.6084/m9.figshare.21789074.v2)、[NOAA ETOPO 2022](https://doi.org/10.25921/fd45-gt74)。",
         "",
@@ -210,14 +213,15 @@ if __name__ == "__main__":
     regions = load_region_masks(REGIONS, sample["lat"], sample["lon"])
     sample.close()
     all_results = {}
-    v07_arrays = None
+    latest_name = next(reversed(MODELS))
+    latest_arrays = None
     for name, model_path in MODELS.items():
         result, arrays = evaluate(name, model_path, observed_raw, observed_temperature, observed_monthly_precipitation, observed_elevation, regions)
         all_results[name] = result
         write_confusion_csv(REPORTS / f"earth_{name}_detailed_confusion.csv", result["confusion"]["detailed"])
-        if name == "v07":
-            v07_arrays = arrays
-    (REPORTS / "earth_validation_v07.json").write_text(json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_markdown(all_results, REPORTS / "earth_validation_v07.md")
-    plot_comparison(v07_arrays, all_results["v07"], REPORTS / "earth_validation_v07.png")
+        if name == latest_name:
+            latest_arrays = arrays
+    (REPORTS / "earth_validation_v08.json").write_text(json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_markdown(all_results, REPORTS / "earth_validation_v08.md")
+    plot_comparison(latest_arrays, all_results[latest_name], REPORTS / "earth_validation_v08.png")
     print(json.dumps({name: {"detailed": result["detailed"], "broad": result["broad"], "boundary_distance_km": result["boundary_distance_km"], "annual_temperature_c": result["annual_temperature_c"], "annual_precipitation_mm": result["annual_precipitation_mm"], "elevation_m": result["elevation_m"]} for name, result in all_results.items()}, ensure_ascii=False, indent=2))
