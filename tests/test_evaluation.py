@@ -51,7 +51,7 @@ def test_audit_regions_rasterize_on_model_grid() -> None:
     lat = 89.5 - np.arange(180)
     lon = -179.5 + np.arange(360)
     regions = load_region_masks(ROOT / "config" / "earth_regions.geojson", lat, lon)
-    assert len(regions) == 13
+    assert len(regions) == 16
     assert all(np.any(region["mask"]) for region in regions.values())
 
 

@@ -3,6 +3,8 @@
 観測正解は Beck et al. (2023) Köppen–Geiger Figshare v2（2026-01-14訂正版、1991–2020、1°）。
 気温・降水は同データセットの観測ベース月別 climatology、標高比較は NOAA ETOPO 2022 を使用する。
 
+> 判定: **REJECTED**。全球集計値ではなく、全ての重点地域ゲートを通過して初めて採用する。
+
 | 指標 | v06 | v07 | v08 | v09 | v10 |
 |---|---:|---:|---:|---:|---:|
 | 15分類 面積重み付き一致率 | 23.93% | 24.35% | 24.06% | 23.58% | 34.19% |
@@ -31,6 +33,31 @@
 | 西シベリア | 22.7% | BC 55.3%, TC 42.8%, TU 1.1% | CS 61.7%, TC 20.3%, TU 14.3% |
 | 南部・東部シベリア | 19.3% | BC 70.9%, TC 17.9%, CS 7.6% | CS 53.5%, TU 22.9%, BC 14.6% |
 | 東アジア | 17.2% | MW 38.7%, TC 30.4%, CS 14.0% | CS 29.9%, MS 23.8%, CD 15.3% |
+| 米国南東部 | 1.7% | MW 98.3%, MO 1.7%, RF 0.0% | MS 70.2%, HS 16.4%, CS 8.6% |
+| ナミブ | 27.2% | HD 63.3%, HS 35.4%, CD 1.3% | CD 46.2%, HD 34.0%, HS 8.1% |
+| アタカマ | 18.5% | CD 77.7%, CS 12.3%, HD 3.3% | TU 41.3%, IC 21.8%, CD 21.7% |
+
+## 受入ゲート
+
+| 条件 | 結果 |
+|---|---|
+| `detailed_accuracy_improved` | PASS |
+| `precipitation_rmse_not_worse` | FAIL |
+| `sahara_arid_dominant` | PASS |
+| `western_sahara_arid_dominant` | PASS |
+| `europe_russia_tc_bc_majority` | FAIL |
+| `west_siberia_tc_bc_dominant` | FAIL |
+| `south_east_siberia_tc_bc_dominant` | FAIL |
+| `arabia_arid_majority` | FAIL |
+| `congo_tropical_majority` | FAIL |
+| `amazon_tropical_majority` | PASS |
+| `australia_interior_arid_majority` | FAIL |
+| `namib_arid_dominant` | PASS |
+| `atacama_arid_dominant` | FAIL |
+| `east_asia_humid_majority` | FAIL |
+| `us_southeast_humid_majority` | FAIL |
+| `california_summer_dry_present` | PASS |
+| `mediterranean_summer_dry_present` | FAIL |
 
 ## 注意
 

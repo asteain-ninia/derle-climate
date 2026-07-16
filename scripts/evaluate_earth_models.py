@@ -121,6 +121,39 @@ def write_confusion_csv(path: Path, confusion: dict[str, object]) -> None:
             writer.writerow([label, *[f"{value:.6f}" for value in row]])
 
 
+def acceptance_gate(result: dict[str, object], baseline: dict[str, object]) -> dict[str, object]:
+    """Project-level gate: aggregate gains cannot override critical-region failures."""
+    def share(region_id: str, codes: tuple[str, ...]) -> float:
+        distribution = result["regions"][region_id]["predicted_pct"]
+        return sum(distribution.get(code, 0.0) for code in codes)
+
+    checks = {
+        "detailed_accuracy_improved": result["detailed"]["accuracy"] > baseline["detailed"]["accuracy"],
+        "precipitation_rmse_not_worse": result["annual_precipitation_mm"]["rmse"] <= baseline["annual_precipitation_mm"]["rmse"],
+        "sahara_arid_dominant": share("sahara", ("HD", "CD", "HS", "CS")) >= 90.0,
+        "western_sahara_arid_dominant": share("western_sahara", ("HD", "CD", "HS", "CS")) >= 90.0,
+        "europe_russia_tc_bc_majority": share("europe_russia", ("TC", "BC")) >= 50.0,
+        "west_siberia_tc_bc_dominant": share("western_siberia", ("TC", "BC")) >= 70.0,
+        "south_east_siberia_tc_bc_dominant": share("southern_eastern_siberia", ("TC", "BC")) >= 60.0,
+        "arabia_arid_majority": share("arabia", ("HD", "CD", "HS", "CS")) >= 70.0,
+        "congo_tropical_majority": share("congo", ("RF", "MO", "SV")) >= 80.0,
+        "amazon_tropical_majority": share("amazon", ("RF", "MO", "SV")) >= 80.0,
+        "australia_interior_arid_majority": share("australia_interior", ("HD", "CD", "HS", "CS")) >= 70.0,
+        "namib_arid_dominant": share("namib", ("HD", "CD", "HS", "CS")) >= 80.0,
+        "atacama_arid_dominant": share("atacama", ("HD", "CD", "HS", "CS")) >= 70.0,
+        "east_asia_humid_majority": share("east_asia", ("RF", "MO", "MW", "SW", "TC", "BC")) >= 60.0,
+        "us_southeast_humid_majority": share("us_southeast", ("RF", "MO", "MW", "SW", "TC", "BC")) >= 70.0,
+        "california_summer_dry_present": share("california", ("MS",)) >= 25.0,
+        "mediterranean_summer_dry_present": share("mediterranean", ("MS",)) >= 20.0,
+    }
+    return {
+        "passed": all(checks.values()),
+        "decision": "accepted" if all(checks.values()) else "rejected",
+        "checks": checks,
+        "rule": "Every critical check must pass; aggregate global metrics alone are insufficient.",
+    }
+
+
 def plot_comparison(arrays: dict[str, np.ndarray], result: dict[str, object], path: Path) -> None:
     fp, fpb = japanese_font_properties()
     colors = np.array([
@@ -142,7 +175,12 @@ def plot_comparison(arrays: dict[str, np.ndarray], result: dict[str, object], pa
         ax.grid(alpha=.15)
     broad = result["broad"]
     detailed = result["detailed"]
-    fig.suptitle(f"観測ラスター評価: 大区分一致 {broad['accuracy']*100:.1f}% / 15分類一致 {detailed['accuracy']*100:.1f}%", fontproperties=fpb, fontsize=17)
+    decision = result.get("acceptance_gate", {}).get("decision", "not evaluated")
+    decision_label = "棄却" if decision == "rejected" else decision
+    fig.suptitle(
+        f"受入判定: {decision_label} — 大区分一致 {broad['accuracy']*100:.1f}% / 15分類一致 {detailed['accuracy']*100:.1f}%",
+        fontproperties=fpb, fontsize=17, color="crimson" if decision == "rejected" else "black",
+    )
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
@@ -156,6 +194,8 @@ def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
         "",
         "観測正解は Beck et al. (2023) Köppen–Geiger Figshare v2（2026-01-14訂正版、1991–2020、1°）。",
         "気温・降水は同データセットの観測ベース月別 climatology、標高比較は NOAA ETOPO 2022 を使用する。",
+        "",
+        f"> 判定: **{results[latest]['acceptance_gate']['decision'].upper()}**。全球集計値ではなく、全ての重点地域ゲートを通過して初めて採用する。",
         "",
         "| 指標 | " + " | ".join(versions) + " |",
         "|---|" + "---:|" * len(versions),
@@ -181,6 +221,9 @@ def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
         predicted_top = sorted(region["predicted_pct"].items(), key=lambda item: item[1], reverse=True)[:3]
         fmt = lambda values: ", ".join(f"{code} {value:.1f}%" for code, value in values)
         lines.append(f"| {region['name_ja']} | {region['accuracy']*100:.1f}% | {fmt(observed_top)} | {fmt(predicted_top)} |")
+    lines.extend(["", "## 受入ゲート", "", "| 条件 | 結果 |", "|---|---|"])
+    for check, passed in results[latest]["acceptance_gate"]["checks"].items():
+        lines.append(f"| `{check}` | {'PASS' if passed else 'FAIL'} |")
     lines.extend([
         "",
         "## 注意",
@@ -224,6 +267,7 @@ if __name__ == "__main__":
         write_confusion_csv(REPORTS / f"earth_{name}_detailed_confusion.csv", result["confusion"]["detailed"])
         if name == latest_name:
             latest_arrays = arrays
+    all_results[latest_name]["acceptance_gate"] = acceptance_gate(all_results[latest_name], all_results["v09"])
     report_stem = f"earth_validation_{latest_name}"
     (REPORTS / f"{report_stem}.json").write_text(json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_markdown(all_results, REPORTS / f"{report_stem}.md")

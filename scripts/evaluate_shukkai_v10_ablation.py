@@ -55,6 +55,7 @@ will = ns["polygon_mask"](land, [
     (-102, 20), (-109, 13), (-121, 11), (-134, 14), (-141, 22),
 ])
 regions = {
+    "global_land": land,
     "will": will,
     "deladua_coast": land & binary_dilation(sea, iterations=3),
     "derle": ns["ellipse_mask"](land, -70.0, 17.0, 14, 10),
@@ -72,7 +73,21 @@ for variant, climate in variants.items():
 
 baseline_path = ROOT / "outputs" / "v05_shukkai_reconstructed" / "診断値_v04c.json"
 baseline = json.loads(baseline_path.read_text(encoding="utf-8"))["shukkai"]["regions"]
+with np.load(ROOT / "outputs" / "v05_shukkai_reconstructed" / "climate_model_v05.npz") as baseline_arrays:
+    baseline_classes = np.asarray(baseline_arrays["K_rift_trench"])
+weights = ns["area_w"] * land
+weight_sum = weights.sum()
+codes = ns["CODES"]
+index = ns["IDX"]
+baseline_class_pct = {
+    code: float((weights * (baseline_classes == index[code])).sum() / weight_sum * 100)
+    for code in codes
+}
 results["v05_reconstructed_baseline"] = {
+    "global_land": {
+        "arid_pct": sum(baseline_class_pct[code] for code in ("HD", "CD", "HS", "CS")),
+        "class_pct": baseline_class_pct,
+    },
     "will": baseline["ウィル地域ポリゴン"]["rift_trench"],
     "derle": baseline["デーレ中核"]["rift_trench"],
     "shanteriya": baseline["シャンテリャ本体"]["rift_trench"],
@@ -87,15 +102,15 @@ order = ["v05_reconstructed_baseline", "contract_classifier_only", "temperature_
 lines = [
     "# 出界 v0.10 転用アブレーション（rift_trench）",
     "",
-    "| 変種 | ウィル乾燥帯 | デラドゥア沿岸乾燥帯 | デーレ乾燥帯 | シャンテリャ乾燥帯 | シャンテリャ年降水 |",
-    "|---|---:|---:|---:|---:|---:|",
+    "| 変種 | 全球陸域乾燥帯 | ウィル乾燥帯 | デラドゥア沿岸乾燥帯 | デーレ乾燥帯 | シャンテリャ乾燥帯 | シャンテリャ年降水 |",
+    "|---|---:|---:|---:|---:|---:|---:|",
 ]
 for variant in order:
     row = results[variant]
     deladua = row.get("deladua_coast")
     lines.append(
-        f"| {variant} | {row['will']['arid_pct']:.1f}% | "
-        f"{deladua['arid_pct']:.1f}% | " if deladua else f"| {variant} | {row['will']['arid_pct']:.1f}% | — | "
+        f"| {variant} | {row['global_land']['arid_pct']:.1f}% | {row['will']['arid_pct']:.1f}% | "
+        f"{deladua['arid_pct']:.1f}% | " if deladua else f"| {variant} | {row['global_land']['arid_pct']:.1f}% | {row['will']['arid_pct']:.1f}% | — | "
     )
     lines[-1] += f"{row['derle']['arid_pct']:.1f}% | {row['shanteriya']['arid_pct']:.1f}% | {row['shanteriya']['P_mm']:.0f} mm |"
 lines.extend([

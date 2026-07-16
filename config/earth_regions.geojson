@@ -15,6 +15,9 @@
     {"type": "Feature", "properties": {"id": "europe_russia", "name_ja": "ヨーロッパ・ロシア"}, "geometry": {"type": "Polygon", "coordinates": [[[20,45],[180,45],[180,75],[20,75],[20,45]]]}},
     {"type": "Feature", "properties": {"id": "western_siberia", "name_ja": "西シベリア"}, "geometry": {"type": "Polygon", "coordinates": [[[60,50],[90,50],[90,70],[60,70],[60,50]]]}},
     {"type": "Feature", "properties": {"id": "southern_eastern_siberia", "name_ja": "南部・東部シベリア"}, "geometry": {"type": "Polygon", "coordinates": [[[90,45],[150,45],[150,68],[90,68],[90,45]]]}},
-    {"type": "Feature", "properties": {"id": "east_asia", "name_ja": "東アジア"}, "geometry": {"type": "Polygon", "coordinates": [[[100,20],[145,20],[145,50],[100,50],[100,20]]]}}
+    {"type": "Feature", "properties": {"id": "east_asia", "name_ja": "東アジア"}, "geometry": {"type": "Polygon", "coordinates": [[[100,20],[145,20],[145,50],[100,50],[100,20]]]}},
+    {"type": "Feature", "properties": {"id": "us_southeast", "name_ja": "米国南東部"}, "geometry": {"type": "Polygon", "coordinates": [[[-95,25],[-75,25],[-75,37],[-95,37],[-95,25]]]}},
+    {"type": "Feature", "properties": {"id": "namib", "name_ja": "ナミブ"}, "geometry": {"type": "Polygon", "coordinates": [[[10,-30],[20,-30],[20,-17],[10,-17],[10,-30]]]}},
+    {"type": "Feature", "properties": {"id": "atacama", "name_ja": "アタカマ"}, "geometry": {"type": "Polygon", "coordinates": [[[-75,-30],[-66,-30],[-66,-17],[-75,-17],[-75,-30]]]}}
   ]
 }

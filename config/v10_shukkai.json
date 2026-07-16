@@ -1,5 +1,9 @@
 {
-  "model": "v0.10-shukkai-temperature-transfer",
+  "model": "v0.10-shukkai-temperature-transfer-experiment",
+  "decision": {
+    "status": "experimental_only",
+    "reason": "The source Earth v0.10 model was rejected; this transfer remains an ablation result and is not the Shukkai baseline."
+  },
   "paths": {
     "shukkai_geography": "data/processed/shukkai_geography_1deg_inferred.npz",
     "temperature_calibration": "config/temperature_v10_calibration.json",

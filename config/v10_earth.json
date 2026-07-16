@@ -1,5 +1,9 @@
 {
-  "model": "v0.10-earth-global-temperature-calibration",
+  "model": "v0.10-earth-global-temperature-calibration-experiment",
+  "decision": {
+    "status": "rejected",
+    "reason": "Aggregate scores improved mainly through temperature-threshold corrections, but the precipitation field and critical regional climate distributions failed the project acceptance gate."
+  },
   "grid": {
     "width": 360,
     "height": 180

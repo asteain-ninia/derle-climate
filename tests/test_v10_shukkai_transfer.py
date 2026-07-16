@@ -13,6 +13,7 @@ def test_temperature_transfer_improves_will_without_overdrying_shanteriya() -> N
     full_hydro = results["temperature_plus_hydro_v10"]
     assert temperature["will"]["arid_pct"] >= 50
     assert temperature["shanteriya"]["arid_pct"] < 50
+    assert temperature["global_land"]["arid_pct"] - results["v05_reconstructed_baseline"]["global_land"]["arid_pct"] > 5
     assert full_hydro["shanteriya"]["arid_pct"] - temperature["shanteriya"]["arid_pct"] > 20
 
 

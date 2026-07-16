@@ -27,6 +27,15 @@ def test_calibration_uses_spatial_holdout_and_has_plausible_lapse_rate() -> None
     assert "no region labels" in calibration["holdout"].lower()
 
 
+def test_v10_is_not_accepted_on_aggregate_metrics_alone() -> None:
+    report = json.loads((ROOT / "reports" / "earth_validation_v10.json").read_text(encoding="utf-8"))
+    gate = report["v10"]["acceptance_gate"]
+    assert gate["decision"] == "rejected"
+    assert not gate["checks"]["precipitation_rmse_not_worse"]
+    assert not gate["checks"]["west_siberia_tc_bc_dominant"]
+    assert not gate["checks"]["congo_tropical_majority"]
+
+
 def test_v10_temperature_runs_in_solver_namespace_and_preserves_global_mean() -> None:
     ns = load_v10_definitions()
     land, ocean, elevation, _ = ns["earth_geography_v10"]()
