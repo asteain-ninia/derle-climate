@@ -1,0 +1,74 @@
+{
+  "version": "v10-global-temperature-calibration",
+  "source": "Beck et al. 2023 corrected Figshare v2 underpinning climate, 1991-2020, 1 degree",
+  "source_doi": "10.6084/m9.figshare.21789074.v2",
+  "terrain": "NOAA ETOPO 2022 1-degree processed input",
+  "global_mean_constraint_c": 14.2,
+  "feature_names": [
+    "abs_lat",
+    "abs_lat_sq",
+    "elevation_km_land",
+    "continentality_high_lat_land",
+    "land_offset"
+  ],
+  "coefficients": [
+    -0.15016136551620332,
+    -0.0063190305921501655,
+    -6.295280728266872,
+    -0.17318780604154427,
+    2.9411370026358847
+  ],
+  "feature_global_area_means": [
+    32.70567493534519,
+    1534.4706307713363,
+    0.23040832361142718,
+    0.021967674676987764,
+    0.2911840607000225
+  ],
+  "sst_coefficient": 1.0,
+  "sst_global_area_mean": 0.017298309723597183,
+  "amplitude_feature_names": [
+    "intercept",
+    "abs_lat",
+    "continentality",
+    "abs_lat_x_continentality",
+    "elevation_km_land"
+  ],
+  "amplitude_coefficients": [
+    0.695649639942206,
+    0.21379465460694064,
+    26.868030557796242,
+    -0.2932484520370074,
+    -1.724957828869121
+  ],
+  "amplitude_clip_c": [
+    1.2,
+    32.0
+  ],
+  "amplitude_reference_tilt_deg": 23.44,
+  "holdout": "All land cells in every fifth 20-degree longitude sector; no region labels or 44-point targets used as features.",
+  "annual_temperature_metrics": {
+    "training": {
+      "bias": -0.029190039368287703,
+      "mae": 3.2422506199549352,
+      "rmse": 4.067667458772372
+    },
+    "validation": {
+      "bias": 1.3351581261159102,
+      "mae": 3.22276900764353,
+      "rmse": 4.011551798665743
+    }
+  },
+  "seasonal_amplitude_metrics": {
+    "training": {
+      "bias": -0.17712137141909318,
+      "mae": 2.998585038497861,
+      "rmse": 3.828202391545096
+    },
+    "validation": {
+      "bias": 1.2892629328251801,
+      "mae": 3.9606116082584153,
+      "rmse": 5.118168682154466
+    }
+  }
+}

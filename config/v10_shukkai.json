@@ -1,0 +1,33 @@
+{
+  "model": "v0.10-shukkai-temperature-transfer",
+  "paths": {
+    "shukkai_geography": "data/processed/shukkai_geography_1deg_inferred.npz",
+    "temperature_calibration": "config/temperature_v10_calibration.json",
+    "output_dir": "outputs/v10_shukkai",
+    "archive": "outputs/shukkai_climate_v10.zip"
+  },
+  "shukkai": {
+    "global_mean_c": 8.0,
+    "axial_tilt_deg": 19.505,
+    "target_land_precip_mm": 690.0,
+    "months": 12,
+    "iterations": 45,
+    "bathymetry_scenarios": [
+      "shallow_shelf",
+      "rift_trench",
+      "deep_strait"
+    ]
+  },
+  "transfer_from_earth": [
+    "Globally fitted temperature coefficients, recentered to preserve Shukkai's independent 8 C global mean.",
+    "Monthly precipitation unit contract and climate-class ordering invariants."
+  ],
+  "held_out_after_ablation": [
+    "The Earth long-range moisture and subtropical-drying correction was not transferred: it increased Shanteriya's arid area from 31.3% to 63.8%."
+  ],
+  "provenance": {
+    "land_elevation": "Inferred 1-degree geography recovered from the archived v0.5 model output.",
+    "sst_anomaly": "Original v0.3 SST input was absent; deterministically reconstructed, with three Deladua bathymetry sensitivities.",
+    "warning": "Rutia and northern-country audit polygons were not defined in the handoff and are not silently guessed."
+  }
+}

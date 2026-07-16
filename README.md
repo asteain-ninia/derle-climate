@@ -20,14 +20,22 @@ python -m venv .venv
 .venv\Scripts\python 02_current_models\v07_earth\simulate_earth_v07.py
 .venv\Scripts\python 02_current_models\v08_earth\simulate_earth_v08.py
 .venv\Scripts\python 02_current_models\v09_earth\simulate_earth_v09.py
+.venv\Scripts\python scripts\calibrate_temperature_v10.py
+.venv\Scripts\python 02_current_models\v10_earth\simulate_earth_v10.py
+.venv\Scripts\python scripts\evaluate_earth_models.py
 .venv\Scripts\python 02_current_models\v05_shukkai\simulate_climate_v05.py
+.venv\Scripts\python 02_current_models\v10_shukkai\simulate_shukkai_v10.py
+.venv\Scripts\python scripts\evaluate_shukkai_v10_ablation.py
 ```
 
 - 地球 v0.6 の生成物: `outputs/v06_earth/`
 - 地球 v0.7（降水単位・分類不変条件修正）の生成物: `outputs/v07_earth/`
 - 地球 v0.8（ETOPO 2022実標高）の生成物: `outputs/v08_earth/`
 - 地球 v0.9（温度関数namespace修正）の生成物: `outputs/v09_earth/`
+- 地球 v0.10（全球気温校正）の生成物: `outputs/v10_earth/`
 - 出界 v0.5 復元実行の生成物: `outputs/v05_shukkai_reconstructed/`
+- 出界 v0.10（地球採用温度項の転用）の生成物: `outputs/v10_shukkai/`
+- 観測ラスター評価と出界アブレーション: `reports/`
 - 実行設定: `config/`
 - 入力由来情報: `data/manifest.json`
 

@@ -41,6 +41,7 @@ MODELS = {
     "v07": ROOT / "outputs" / "v07_earth" / "earth_model_v07.npz",
     "v08": ROOT / "outputs" / "v08_earth" / "earth_model_v08.npz",
     "v09": ROOT / "outputs" / "v09_earth" / "earth_model_v09.npz",
+    "v10": ROOT / "outputs" / "v10_earth" / "earth_model_v10.npz",
 }
 
 
@@ -188,6 +189,7 @@ def write_markdown(results: dict[str, dict[str, object]], path: Path) -> None:
         "- 大区分Hはモデル独自の高山帯ALで、観測側に対応クラスがないため予測時は誤差として扱う。",
         "- 地域は `config/earth_regions.geojson` の監査用暫定ポリゴン。政治境界・自然地域の厳密境界ではない。",
         "- v0.6/v0.7は疑似標高、v0.8はETOPO 2022へ置換、v0.9は温度関数namespace事故だけを追加修正した比較。",
+        "- v0.10は地域ラベル・観測点目標・気候区分を使わず、全球の物理特徴だけで気温を空間ホールドアウト校正した候補。",
         "- v0.6の月降水は単位契約が壊れているため、月別降水誤差は計算しない。",
         "- データ: [Beck et al. Figshare v2](https://doi.org/10.6084/m9.figshare.21789074.v2)、[NOAA ETOPO 2022](https://doi.org/10.25921/fd45-gt74)。",
         "",
@@ -222,7 +224,8 @@ if __name__ == "__main__":
         write_confusion_csv(REPORTS / f"earth_{name}_detailed_confusion.csv", result["confusion"]["detailed"])
         if name == latest_name:
             latest_arrays = arrays
-    (REPORTS / "earth_validation_v09.json").write_text(json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_markdown(all_results, REPORTS / "earth_validation_v09.md")
-    plot_comparison(latest_arrays, all_results[latest_name], REPORTS / "earth_validation_v09.png")
+    report_stem = f"earth_validation_{latest_name}"
+    (REPORTS / f"{report_stem}.json").write_text(json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_markdown(all_results, REPORTS / f"{report_stem}.md")
+    plot_comparison(latest_arrays, all_results[latest_name], REPORTS / f"{report_stem}.png")
     print(json.dumps({name: {"detailed": result["detailed"], "broad": result["broad"], "boundary_distance_km": result["boundary_distance_km"], "annual_temperature_c": result["annual_temperature_c"], "annual_precipitation_mm": result["annual_precipitation_mm"], "elevation_m": result["elevation_m"]} for name, result in all_results.items()}, ensure_ascii=False, indent=2))

@@ -1,0 +1,31 @@
+{
+  "model": "v0.10-earth-global-temperature-calibration",
+  "grid": {
+    "width": 360,
+    "height": 180
+  },
+  "paths": {
+    "earth_geography": "data/processed/etopo2022_surface_1deg.npz",
+    "temperature_calibration": "config/temperature_v10_calibration.json",
+    "output_dir": "outputs/v10_earth",
+    "archive": "outputs/earth_climate_benchmark_v10.zip"
+  },
+  "earth": {
+    "global_mean_c": 14.2,
+    "axial_tilt_deg": 23.44,
+    "target_land_precip_mm": 730.0,
+    "months": 12,
+    "iterations": 40
+  },
+  "dynamics": {
+    "monsoon_strength": 2.8,
+    "subsidence_strength": 1.05,
+    "land_decay": 0.021
+  },
+  "changes_from_v09": [
+    "Fit global latitude, terrain, land, continentality, and SST temperature predictors to the corrected 1991-2020 observational grid.",
+    "Use a spatial longitude-sector holdout and exclude region labels, 44-point targets, precipitation, and climate classes from the fit.",
+    "Fit the seasonal temperature amplitude separately and scale it by axial tilt.",
+    "No moisture, classification, terrain, or circulation parameter changed. Shukkai remains unmodified pending Earth acceptance."
+  ]
+}
