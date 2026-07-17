@@ -122,6 +122,17 @@ def main() -> None:
     parser.add_argument("--self-nn-sample", type=int, default=6000)
     parser.add_argument("--quantile-low", type=float, default=0.001)
     parser.add_argument("--quantile-high", type=float, default=0.999)
+    parser.add_argument(
+        "--earth-base-npz",
+        type=Path,
+        default=ROOT / "outputs" / "v11_physics_base_earth" / "base_earth_physics_deterministic.npz",
+        help=(
+            "Earth参照特徴の基礎場。既定=決定論（再設計路線の学習分布）。"
+            "配備中の凍結.ubjに対する信頼度を測るには 02_current_models/v11_earth/models/"
+            "base_earth_physics.npz（HGB場=実際の学習分布）を指定する"
+        ),
+    )
+    parser.add_argument("--output-name", default="v11_confidence_layer", help="outputs/ 直下の出力ディレクトリ名")
     args = parser.parse_args()
     started = time.perf_counter()
     rng = np.random.default_rng(20260717)
@@ -132,8 +143,8 @@ def main() -> None:
     shukkai_cfg = load_json(ROOT / "config" / "v11_shukkai.json")
     planet = shukkai_cfg["shukkai"]
 
-    # --- Earth 参照特徴（物理基礎場構成） ---
-    with np.load(ROOT / "outputs" / "v11_physics_base_earth" / "base_earth_physics_deterministic.npz") as z:
+    # --- Earth 参照特徴（--earth-base-npz で学習分布を選択） ---
+    with np.load(args.earth_base_npz) as z:
         earth_base = {key: np.asarray(z[key]) for key in z.files}
     earth_land = earth_base["land"].astype(bool)
     earth_elev = np.asarray(earth_base["elev"], dtype=float)
@@ -164,7 +175,7 @@ def main() -> None:
     rutia = shukkai_cfg["regions"]["rutia"]
     shanteriya = shukkai_cfg["regions"]["shanteriya"]
 
-    output_dir = ROOT / "outputs" / "v11_confidence_layer"
+    output_dir = ROOT / "outputs" / args.output_name
     output_dir.mkdir(parents=True, exist_ok=True)
     scenarios_report: dict[str, object] = {}
 
@@ -269,9 +280,10 @@ def main() -> None:
             "distances, so Earth itself is ~95% in-distribution by construction"
         ),
         "contract": {
+            "earth_base_npz": str(args.earth_base_npz),
             "reference": (
-                "deterministic physics base (Earth 14.2C/23.44/730mm/45iter) + currents SST; "
-                "valid for the physics-base retrained corrector path, not for the deployed HGB-trained models"
+                "Earth features built from --earth-base-npz + currents SST. 決定論npz=再設計路線の学習分布 / "
+                "HGB npz (base_earth_physics.npz)=配備中の凍結.ubjの学習分布。用途に応じて選ぶこと"
             ),
             "quantile_range": [args.quantile_low, args.quantile_high],
             "self_nn_sample_cells": args.self_nn_sample,

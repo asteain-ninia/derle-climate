@@ -258,10 +258,12 @@ def main() -> None:
     summary = {
         "status": "diagnostic_only",
         "method": (
-            "Segment-level Earth analog inference for the Deladua coast: 8 mechanism descriptors "
+            "Segment-level Earth analog inference for the Deladua coast: 10 mechanism descriptors "
             "(latitude, elevation, coast distance, continentality, nearshore SST anomaly, sea direction, "
-            "west/east ocean fetch) computed identically on both planets; k-NN in z-scored descriptor "
-            "space against Earth observed Koppen classes; arid = HD/CD/HS/CS fraction among neighbours"
+            "west/east ocean fetch, base annual temperature and seasonal range from the deterministic "
+            "physics — the last two correct the planetary mean-temperature offset) computed identically "
+            "on both planets; k-NN in z-scored descriptor space against Earth observed Koppen classes; "
+            "arid = HD/CD/HS/CS fraction among neighbours"
         ),
         "contract": {
             "k": args.k,
