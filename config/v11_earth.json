@@ -1,0 +1,71 @@
+{
+  "model": "v0.11-earth-continuous-emulator",
+  "decision": {
+    "status": "provisional_transfer_revalidation_required",
+    "reason": "The full-grid calibration and all 20 Earth gates pass, but the deployed continuous T/P pipeline scores 56.54% detailed and 73.66% broad in the buffered longitude OOF diagnostic. Shukkai outputs remain reproducible provisional hypotheses, not high-confidence transfer validation."
+  },
+  "paths": {
+    "base_physics": "02_current_models/v11_earth/models/base_earth_physics.npz",
+    "model_dir": "02_current_models/v11_earth/models",
+    "output_dir": "outputs/v11_earth",
+    "observed_climate": "data/processed/koppen_climate_1991_2020_1deg.nc",
+    "archive": "outputs/earth_climate_v11.zip"
+  },
+  "earth": {
+    "axial_tilt_deg": 23.44,
+    "monsoon_strength": 2.8
+  },
+  "classifier": {
+    "c_boundary_c": 0.0,
+    "highland_min_m": 2800.0,
+    "dry_threshold_scale": 0.94,
+    "desert_fraction": 0.54
+  },
+  "training": {
+    "random_seed": 20260716,
+    "default_device": "cuda",
+    "precipitation": {
+      "n_estimators": 1100,
+      "learning_rate": 0.035,
+      "max_depth": 8,
+      "min_child_weight": 7.0,
+      "subsample": 0.92,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 14.0,
+      "reg_alpha": 0.05,
+      "objective": "reg:tweedie",
+      "tweedie_variance_power": 1.35,
+      "eval_metric": "tweedie-nloglik@1.35"
+    },
+    "temperature": {
+      "n_estimators": 900,
+      "learning_rate": 0.04,
+      "max_depth": 8,
+      "min_child_weight": 7.0,
+      "subsample": 0.92,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 14.0,
+      "reg_alpha": 0.05,
+      "objective": "reg:squarederror",
+      "eval_metric": "rmse"
+    }
+  },
+  "feature_contract": {
+    "count": 128,
+    "excluded": [
+      "absolute longitude",
+      "named region",
+      "observed climate class",
+      "observation point ID"
+    ],
+    "transferable_groups": [
+      "latitude and season",
+      "base deterministic climate",
+      "wind-path ocean fetch",
+      "orographic uplift and rain shadow",
+      "land moisture recycling",
+      "multiscale land and terrain morphology",
+      "relative directional context"
+    ]
+  }
+}

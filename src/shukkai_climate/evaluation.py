@@ -118,12 +118,109 @@ def boundary_distance_km(observed: np.ndarray, predicted: np.ndarray, valid: np.
 
 
 def weighted_error(observed: np.ndarray, predicted: np.ndarray, valid: np.ndarray, weights: np.ndarray) -> dict[str, float]:
-    difference = predicted[valid] - observed[valid]
-    sample_weights = weights[valid]
+    finite = valid & np.isfinite(observed) & np.isfinite(predicted) & np.isfinite(weights) & (weights > 0)
+    if not np.any(finite):
+        return {"bias": float("nan"), "mae": float("nan"), "rmse": float("nan")}
+    difference = predicted[finite] - observed[finite]
+    sample_weights = weights[finite]
     return {
         "bias": float(np.average(difference, weights=sample_weights)),
         "mae": float(np.average(np.abs(difference), weights=sample_weights)),
         "rmse": float(np.sqrt(np.average(difference**2, weights=sample_weights))),
+    }
+
+
+def _weighted_quantile(values: np.ndarray, weights: np.ndarray, quantile: float) -> float:
+    finite = np.isfinite(values) & np.isfinite(weights) & (weights > 0)
+    if not np.any(finite):
+        return float("nan")
+    ordered = np.argsort(values[finite])
+    sorted_values = values[finite][ordered]
+    sorted_weights = weights[finite][ordered]
+    cumulative = np.cumsum(sorted_weights)
+    return float(np.interp(quantile * cumulative[-1], cumulative, sorted_values))
+
+
+def precipitation_seasonality_metrics(
+    observed: np.ndarray,
+    predicted: np.ndarray,
+    valid: np.ndarray,
+    weights: np.ndarray,
+    *,
+    seasonality_min: float = 0.2,
+) -> dict[str, Any]:
+    """Compare the first annual harmonic of monthly precipitation.
+
+    Phase is reported as the shortest circular distance in months. Cells must
+    have twelve finite months and an observed seasonality index above the
+    threshold; nearly uniform rainfall has no stable peak month to evaluate.
+    """
+    if observed.shape != predicted.shape or observed.shape[0] != 12:
+        raise ValueError("Monthly precipitation arrays must share shape (12, ...)")
+    expected_shape = observed.shape[1:]
+    if valid.shape != expected_shape or weights.shape != expected_shape:
+        raise ValueError("valid and weights must match the spatial precipitation grid")
+
+    finite_months = np.isfinite(observed) & np.isfinite(predicted)
+    complete = valid & np.all(finite_months, axis=0)
+    observed_safe = np.where(finite_months, observed, 0.0)
+    predicted_safe = np.where(finite_months, predicted, 0.0)
+    angles = 2.0 * np.pi * np.arange(12, dtype=float) / 12.0
+    harmonic = np.exp(1j * angles).reshape((12,) + (1,) * len(expected_shape))
+    observed_first = np.sum(observed_safe * harmonic, axis=0)
+    predicted_first = np.sum(predicted_safe * harmonic, axis=0)
+    observed_total = np.sum(observed_safe, axis=0)
+    predicted_total = np.sum(predicted_safe, axis=0)
+    observed_index = np.divide(
+        np.abs(observed_first),
+        observed_total,
+        out=np.zeros_like(observed_total, dtype=float),
+        where=observed_total > 0,
+    )
+    predicted_index = np.divide(
+        np.abs(predicted_first),
+        predicted_total,
+        out=np.zeros_like(predicted_total, dtype=float),
+        where=predicted_total > 0,
+    )
+    eligible = complete & (observed_total > 0) & (predicted_total > 0) & (observed_index > seasonality_min)
+    denominator = float(np.sum(weights[valid & np.isfinite(weights) & (weights > 0)]))
+    eligible_weight = float(np.sum(weights[eligible]))
+
+    phase_error = np.abs(np.angle(predicted_first[eligible] * np.conj(observed_first[eligible]))) * 12.0 / (2.0 * np.pi)
+    sample_weights = weights[eligible]
+    amplitude_ratio = np.divide(
+        np.abs(predicted_first[eligible]),
+        np.abs(observed_first[eligible]),
+        out=np.full(np.count_nonzero(eligible), np.nan, dtype=float),
+        where=np.abs(observed_first[eligible]) > 0,
+    )
+    seasonality_bias = predicted_index[eligible] - observed_index[eligible]
+
+    def weighted_mean(values: np.ndarray) -> float:
+        finite = np.isfinite(values) & np.isfinite(sample_weights) & (sample_weights > 0)
+        return float(np.average(values[finite], weights=sample_weights[finite])) if np.any(finite) else float("nan")
+
+    return {
+        "definition": "first annual harmonic; January angle=0; shortest circular phase distance",
+        "seasonality_index_threshold": seasonality_min,
+        "eligible_land_area_fraction": eligible_weight / denominator if denominator > 0 else float("nan"),
+        "phase_error_months": {
+            "weighted_mean": weighted_mean(phase_error),
+            "weighted_median": _weighted_quantile(phase_error, sample_weights, 0.5),
+            "weighted_p90": _weighted_quantile(phase_error, sample_weights, 0.9),
+        },
+        "seasonality_index": {
+            "observed_weighted_mean": weighted_mean(observed_index[eligible]),
+            "predicted_weighted_mean": weighted_mean(predicted_index[eligible]),
+            "weighted_bias": weighted_mean(seasonality_bias),
+        },
+        "first_harmonic_amplitude_ratio": {
+            "weighted_mean": weighted_mean(amplitude_ratio),
+            "weighted_median": _weighted_quantile(amplitude_ratio, sample_weights, 0.5),
+            "weighted_p10": _weighted_quantile(amplitude_ratio, sample_weights, 0.1),
+            "weighted_p90": _weighted_quantile(amplitude_ratio, sample_weights, 0.9),
+        },
     }
 
 

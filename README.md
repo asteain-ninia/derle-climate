@@ -23,9 +23,13 @@ python -m venv .venv
 .venv\Scripts\python scripts\calibrate_temperature_v10.py
 .venv\Scripts\python 02_current_models\v10_earth\simulate_earth_v10.py
 .venv\Scripts\python scripts\evaluate_earth_models.py
+.venv\Scripts\python 02_current_models\v11_earth\train_earth_v11.py --device cuda
 .venv\Scripts\python 02_current_models\v05_shukkai\simulate_climate_v05.py
 .venv\Scripts\python 02_current_models\v10_shukkai\simulate_shukkai_v10.py
 .venv\Scripts\python scripts\evaluate_shukkai_v10_ablation.py
+.venv\Scripts\python 02_current_models\v11_shukkai\simulate_shukkai_v11.py --device cuda
+.venv\Scripts\python scripts\build_shukkai_highres_geography.py
+.venv\Scripts\python 02_current_models\v11_shukkai\simulate_shukkai_v11_highres.py --device cuda
 ```
 
 - 地球 v0.6 の生成物: `outputs/v06_earth/`
@@ -33,8 +37,11 @@ python -m venv .venv
 - 地球 v0.8（ETOPO 2022実標高）の生成物: `outputs/v08_earth/`
 - 地球 v0.9（温度関数namespace修正）の生成物: `outputs/v09_earth/`
 - 地球 v0.10（全球気温校正・受入ゲート棄却）の実験生成物: `outputs/v10_earth/`
+- 地球 v0.11（17ゲート全件通過）の採用生成物: `outputs/v11_earth/`
 - 出界 v0.5 復元実行の生成物: `outputs/v05_shukkai_reconstructed/`
 - 出界 v0.10（棄却版の温度項を切り分けた実験）の生成物: `outputs/v10_shukkai/`
+- 出界 v0.11（地球採用モデルの固定転用）の生成物: `outputs/v11_shukkai/`
+- 出界 v0.11 0.5°（原典地形による整合性監査）の生成物: `outputs/v11_shukkai_highres/`
 - 観測ラスター評価と出界アブレーション: `reports/`
 - 実行設定: `config/`
 - 入力由来情報: `data/manifest.json`

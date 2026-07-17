@@ -1,0 +1,50 @@
+# derle-climate — 出界（デーレ世界の惑星）気候モデル
+
+架空惑星「出界」の地図・惑星条件から、説明可能・再現可能な気候モデルを構築する
+プロジェクト。最終目標は河川・農業生産力・文明発祥地・交易路・侵攻回廊の推定への接続。
+
+2026-07-17 に Codex セッションから引き継ぎ（経緯と全調査結果は
+`docs/TAKEOVER_AUDIT_2026-07-17.md` — **未対処の地雷リストがあるので必読**）。
+
+## 読む順序
+
+1. `docs/TAKEOVER_AUDIT_2026-07-17.md` — 現況・地雷・環境（引き継ぎ監査、最新）
+2. `AGENTS.md` — プロジェクト規約（絶対方針。Codex時代の文書だが規約は現役）
+3. `reports/HANDOFF_STATUS_2026-07-16.md` — 数値の一次ソース
+4. `reports/CLAUDE_FABLE_REVIEW_V11.md` — Fable査読と次段階5項目の定義元
+
+**注意: `00_read_me/` と `README.md` の現況記述は古い**（v0.5〜v0.6時代／17ゲート
+時代のスナップショット）。規約・惑星パラメータの参照はよいが、進捗の把握には使わない。
+
+## 絶対方針（AGENTS.md 要旨）
+
+- 出界の地形・設定を壊れたモデルに合わせない。地球で検証してモデル側を直す
+- 全球平均気温 8°C・地軸傾斜 19.505° は帳尻合わせで変更禁止
+- 出界の風土設定は監査仮説。学習の特徴量にも目標にも使わない
+- 全球集計指標だけで採用しない。重点地域ゲート全通過が必須（v10誤採用事故の教訓）
+- 校正精度（全球89.46%）と転用精度（厳格OOF 56.54%）を混同しない
+
+## 実行
+
+- Python 3.12（グローバル環境）+ xgboost 3.3.0、GPU（RTX 4080）前提。
+  XGBoost系スクリプトは cuda 既定
+- テスト: `python -m pytest tests -q`（44件、2026-07-17時点全PASS）
+- 公式OOFの再現: `python scripts/evaluate_v11_continuous_oof.py --buffer-deg 15`
+  （**既定の24.0では公式記録56.54%を再現できない**。`--adopt-report` は公式記録を
+  上書きするので通常付けない）
+- `scripts/evaluate_shukkai_v10_ablation.py` は import しただけで重い計算が走る
+- `evaluate_v11_season_phase_fix.py --adopt` は公式npzをバックアップなしで上書き
+
+## 引き継ぎ由来の構造メモ
+
+- 物理エンジンは v05 → v10 → v11 の3段 exec 連鎖で注入される
+  （`02_current_models/v05_shukkai/simulate_climate_v05.py` が本体）。
+  区切りコメントの編集は4系統を連鎖崩壊させる
+- `02_current_models/v11_earth/models/base_earth_physics.npz` の生成スクリプトは
+  存在しない（地雷。基礎場を触る前に再現手段を確保する）
+- git は成果物を運べない（.gitignore で outputs/*・data/raw/* 除外、npz/png/zip は
+  LFS）。このディレクトリの物理コピーだけが完全なバックアップになる
+- `docs/codex_session_2026-07-16/` は Codex セッションの成果報告・図・実験スクリプト
+  のアーカイブ（git 追跡外）。原本は
+  `C:\Users\asteain-ninia\Documents\Codex\2026-07-16\files-mentioned-by-the-user-codex\`
+  に保存（勝手に消さない）

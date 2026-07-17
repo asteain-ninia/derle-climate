@@ -41,7 +41,7 @@
 
 | 条件 | 結果 |
 |---|---|
-| `detailed_accuracy_improved` | PASS |
+| `detailed_accuracy_at_least_70pct` | FAIL |
 | `precipitation_rmse_not_worse` | FAIL |
 | `sahara_arid_dominant` | PASS |
 | `western_sahara_arid_dominant` | PASS |
@@ -53,7 +53,7 @@
 | `amazon_tropical_majority` | PASS |
 | `australia_interior_arid_majority` | FAIL |
 | `namib_arid_dominant` | PASS |
-| `atacama_arid_dominant` | FAIL |
+| `atacama_precipitation_dry_and_calibrated` | FAIL |
 | `east_asia_humid_majority` | FAIL |
 | `us_southeast_humid_majority` | FAIL |
 | `california_summer_dry_present` | PASS |

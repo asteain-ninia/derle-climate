@@ -1,0 +1,25 @@
+{
+  "model": "v0.11-shukkai-tilt-temperature-sweep",
+  "scenario": "rift_trench",
+  "global_mean_temperature_c": [8.0, 9.0, 10.0, 11.0],
+  "axial_tilt_deg": [10.0, 15.0, 19.505, 23.44, 30.0],
+  "paths": {
+    "earth_model_dir": "02_current_models/v11_earth/models",
+    "output_dir": "outputs/v11_shukkai_tilt_temperature_sweep",
+    "archive": "outputs/shukkai_tilt_temperature_sweep_v11.zip"
+  },
+  "controlled_variables": {
+    "target_land_precipitation_mm": 690.0,
+    "bathymetry": "rift_trench",
+    "grid_degrees": 1.0,
+    "earth_emulator_fixed": true,
+    "regional_refitting": false,
+    "lore_used_as_predictor": false
+  },
+  "classification_diagnostic": {
+    "legacy_rule": "The pre-fix v0.11 class map used an erroneous May-October northern warm-half window.",
+    "corrected_rule": "The adopted correction uses April-September for the northern warm half and October-March for the cold half.",
+    "corrected_model_status": "adopted_after_earth_revalidation"
+  },
+  "interpretation": "Two-dimensional sensitivity experiment. Global mean temperature and axial tilt are external planetary inputs; all geography, bathymetry, precipitation total, Earth-trained models, and regional masks remain fixed."
+}

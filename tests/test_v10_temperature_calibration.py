@@ -31,6 +31,7 @@ def test_v10_is_not_accepted_on_aggregate_metrics_alone() -> None:
     report = json.loads((ROOT / "reports" / "earth_validation_v10.json").read_text(encoding="utf-8"))
     gate = report["v10"]["acceptance_gate"]
     assert gate["decision"] == "rejected"
+    assert not gate["checks"]["detailed_accuracy_at_least_70pct"]
     assert not gate["checks"]["precipitation_rmse_not_worse"]
     assert not gate["checks"]["west_siberia_tc_bc_dominant"]
     assert not gate["checks"]["congo_tropical_majority"]

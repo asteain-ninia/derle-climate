@@ -846,6 +846,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.007601616953224,
+          "predicted_mean": 18.334294410251523
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 53.41542930922126,
+          "predicted_mean": 264.6569755380932
         }
       },
       "western_sahara": {
@@ -884,6 +892,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.38337578386003,
+          "predicted_mean": 17.77130315190274
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 48.85165157798101,
+          "predicted_mean": 265.4220953880721
         }
       },
       "arabia": {
@@ -922,6 +938,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.61975301470593,
+          "predicted_mean": 16.70685056486808
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 152.21936483502068,
+          "predicted_mean": 812.5243368011996
         }
       },
       "congo": {
@@ -960,6 +984,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 24.061435511846653,
+          "predicted_mean": 24.742098412281816
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1545.8683430635283,
+          "predicted_mean": 1224.5757480022341
         }
       },
       "amazon": {
@@ -998,6 +1030,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.162781833116558,
+          "predicted_mean": 21.561244469822466
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 2286.8735421943743,
+          "predicted_mean": 1672.494203609178
         }
       },
       "australia_interior": {
@@ -1036,6 +1076,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 23.260615812316956,
+          "predicted_mean": 18.184059738638517
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 388.1571652898595,
+          "predicted_mean": 674.3936323125025
         }
       },
       "california": {
@@ -1074,6 +1122,14 @@
           "TU": 76.09548159511932,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 13.709960770048296,
+          "predicted_mean": 3.1918441248396356
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 394.42002791250434,
+          "predicted_mean": 780.8989770856031
         }
       },
       "mediterranean": {
@@ -1112,6 +1168,14 @@
           "TU": 3.5637918477238286,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 15.851207662098888,
+          "predicted_mean": 11.788387043120364
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 501.13766348954545,
+          "predicted_mean": 625.9856345456318
         }
       },
       "balkans": {
@@ -1150,6 +1214,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 11.61468665845851,
+          "predicted_mean": 8.848047600065966
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 760.8507362016143,
+          "predicted_mean": 741.3835111007936
         }
       },
       "europe_russia": {
@@ -1188,6 +1260,14 @@
           "TU": 17.423293453764714,
           "IC": 10.295229965807883,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -1.3459528697218164,
+          "predicted_mean": 2.028989763616369
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 473.4354910865886,
+          "predicted_mean": 338.05212145372576
         }
       },
       "western_siberia": {
@@ -1226,6 +1306,14 @@
           "TU": 13.573844070229162,
           "IC": 6.217649006798879,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -0.6030002187237707,
+          "predicted_mean": 2.3046339147806867
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 518.4640462791049,
+          "predicted_mean": 284.32714081593815
         }
       },
       "southern_eastern_siberia": {
@@ -1264,6 +1352,14 @@
           "TU": 15.902343595791645,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -4.1951333211803625,
+          "predicted_mean": 3.086191775181983
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 455.03520737098415,
+          "predicted_mean": 244.06739416413353
         }
       },
       "east_asia": {
@@ -1302,6 +1398,14 @@
           "TU": 2.6407202772384437,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.638679855309462,
+          "predicted_mean": 10.324152112831612
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 877.6823592074117,
+          "predicted_mean": 478.19357393751136
         }
       },
       "us_southeast": {
@@ -1340,6 +1444,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 17.79228784219545,
+          "predicted_mean": 15.748705708925314
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1365.934600845735,
+          "predicted_mean": 719.1985586306208
         }
       },
       "namib": {
@@ -1378,6 +1490,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 20.875875932279286,
+          "predicted_mean": 17.554422173409215
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 261.7889381868802,
+          "predicted_mean": 275.21355871945974
         }
       },
       "atacama": {
@@ -1416,6 +1536,14 @@
           "TU": 78.02068503177883,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.166338803232456,
+          "predicted_mean": 3.6753680693519866
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 224.0515636955316,
+          "predicted_mean": 72.93879272051625
         }
       }
     }
@@ -2271,6 +2399,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.007601616953224,
+          "predicted_mean": 18.33429441025153
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 53.41542930922126,
+          "predicted_mean": 264.65697553809315
         }
       },
       "western_sahara": {
@@ -2309,6 +2445,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.38337578386003,
+          "predicted_mean": 17.771303151902742
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 48.85165157798101,
+          "predicted_mean": 265.42209538807214
         }
       },
       "arabia": {
@@ -2347,6 +2491,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.61975301470593,
+          "predicted_mean": 16.70685056486808
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 152.21936483502068,
+          "predicted_mean": 812.5243368011996
         }
       },
       "congo": {
@@ -2385,6 +2537,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 24.061435511846653,
+          "predicted_mean": 24.74209841228182
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1545.8683430635283,
+          "predicted_mean": 1224.575748002234
         }
       },
       "amazon": {
@@ -2423,6 +2583,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.162781833116558,
+          "predicted_mean": 21.561244469822466
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 2286.8735421943743,
+          "predicted_mean": 1672.4942036091777
         }
       },
       "australia_interior": {
@@ -2461,6 +2629,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 23.260615812316956,
+          "predicted_mean": 18.184059738638517
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 388.1571652898595,
+          "predicted_mean": 674.3936323125025
         }
       },
       "california": {
@@ -2499,6 +2675,14 @@
           "TU": 76.09548159511932,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 13.709960770048296,
+          "predicted_mean": 3.1918441248396374
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 394.42002791250434,
+          "predicted_mean": 780.8989770856028
         }
       },
       "mediterranean": {
@@ -2537,6 +2721,14 @@
           "TU": 3.5637918477238286,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 15.851207662098888,
+          "predicted_mean": 11.788387043120368
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 501.13766348954545,
+          "predicted_mean": 625.9856345456317
         }
       },
       "balkans": {
@@ -2575,6 +2767,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 11.61468665845851,
+          "predicted_mean": 8.848047600065968
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 760.8507362016143,
+          "predicted_mean": 741.3835111007936
         }
       },
       "europe_russia": {
@@ -2613,6 +2813,14 @@
           "TU": 17.423293453764714,
           "IC": 10.295229965807883,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -1.3459528697218164,
+          "predicted_mean": 2.0289897636163703
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 473.4354910865886,
+          "predicted_mean": 338.0521214537257
         }
       },
       "western_siberia": {
@@ -2651,6 +2859,14 @@
           "TU": 13.573844070229162,
           "IC": 6.217649006798879,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -0.6030002187237707,
+          "predicted_mean": 2.3046339147806885
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 518.4640462791049,
+          "predicted_mean": 284.32714081593815
         }
       },
       "southern_eastern_siberia": {
@@ -2689,6 +2905,14 @@
           "TU": 15.902343595791645,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -4.1951333211803625,
+          "predicted_mean": 3.0861917751819847
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 455.03520737098415,
+          "predicted_mean": 244.06739416413353
         }
       },
       "east_asia": {
@@ -2727,6 +2951,14 @@
           "TU": 2.6407202772384437,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.638679855309462,
+          "predicted_mean": 10.324152112831614
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 877.6823592074117,
+          "predicted_mean": 478.19357393751125
         }
       },
       "us_southeast": {
@@ -2765,6 +2997,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 17.79228784219545,
+          "predicted_mean": 15.748705708925316
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1365.934600845735,
+          "predicted_mean": 719.1985586306204
         }
       },
       "namib": {
@@ -2803,6 +3043,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 20.875875932279286,
+          "predicted_mean": 17.554422173409215
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 261.7889381868802,
+          "predicted_mean": 275.2135587194596
         }
       },
       "atacama": {
@@ -2841,6 +3089,14 @@
           "TU": 78.02068503177883,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.166338803232456,
+          "predicted_mean": 3.675368069351989
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 224.0515636955316,
+          "predicted_mean": 72.93879272051623
         }
       }
     }
@@ -3696,6 +3952,14 @@
           "TU": 0.11603918130559457,
           "IC": 0.11731167906802219,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.017918367459718,
+          "predicted_mean": 17.289134491202507
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 52.94352496681952,
+          "predicted_mean": 258.15926867702206
         }
       },
       "western_sahara": {
@@ -3734,6 +3998,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.38337578386003,
+          "predicted_mean": 17.14214051458159
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 48.85165157798101,
+          "predicted_mean": 209.16373580894947
         }
       },
       "arabia": {
@@ -3772,6 +4044,14 @@
           "TU": 2.3468777830307643,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.616375862735946,
+          "predicted_mean": 16.215386201243362
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 151.07287575708486,
+          "predicted_mean": 857.8253692978855
         }
       },
       "congo": {
@@ -3810,6 +4090,14 @@
           "TU": 0.31438349620836453,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 24.061435511846653,
+          "predicted_mean": 23.017050312087687
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1545.8683430635283,
+          "predicted_mean": 1062.9359238050533
         }
       },
       "amazon": {
@@ -3848,6 +4136,14 @@
           "TU": 1.190675521624697,
           "IC": 0.7918520443406796,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.159200692022736,
+          "predicted_mean": 24.207650436989557
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 2287.143699334287,
+          "predicted_mean": 1479.8674959399407
         }
       },
       "australia_interior": {
@@ -3886,6 +4182,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 23.301736090177304,
+          "predicted_mean": 18.17690473115262
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 395.1468747833359,
+          "predicted_mean": 693.3884828671746
         }
       },
       "california": {
@@ -3924,6 +4228,14 @@
           "TU": 37.731347292812636,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 13.709960770048296,
+          "predicted_mean": 6.368959687089362
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 394.42002791250434,
+          "predicted_mean": 1034.4359084670346
         }
       },
       "mediterranean": {
@@ -3962,6 +4274,14 @@
           "TU": 3.529755458306484,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 15.78081896172012,
+          "predicted_mean": 10.996750165179431
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 501.7237969061166,
+          "predicted_mean": 620.3096269441127
         }
       },
       "balkans": {
@@ -4000,6 +4320,14 @@
           "TU": 3.475502250249364,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 11.612555891175948,
+          "predicted_mean": 9.056709290763102
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 758.0855046783321,
+          "predicted_mean": 798.3101804184253
         }
       },
       "europe_russia": {
@@ -4038,6 +4366,14 @@
           "TU": 37.06734000825389,
           "IC": 0.10462030728783343,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -1.4965059510743215,
+          "predicted_mean": 2.0475875887083244
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 477.1442448380139,
+          "predicted_mean": 356.0385908210636
         }
       },
       "western_siberia": {
@@ -4076,6 +4412,14 @@
           "TU": 21.480668894510472,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -0.6108199111635619,
+          "predicted_mean": 2.7052539474905877
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 517.5963081914376,
+          "predicted_mean": 286.73581762600924
         }
       },
       "southern_eastern_siberia": {
@@ -4114,6 +4458,14 @@
           "TU": 38.66541229016045,
           "IC": 0.22717898220380575,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -4.1951048427831985,
+          "predicted_mean": 1.172106357873471
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 454.7088746857886,
+          "predicted_mean": 277.2474479489754
         }
       },
       "east_asia": {
@@ -4152,6 +4504,14 @@
           "TU": 7.4457593109005,
           "IC": 1.4933406060218983,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.76122062362101,
+          "predicted_mean": 9.544174366664883
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 889.9389229989589,
+          "predicted_mean": 518.5705600636447
         }
       },
       "us_southeast": {
@@ -4190,6 +4550,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 17.694472815213707,
+          "predicted_mean": 15.69336173293643
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1367.9549877396341,
+          "predicted_mean": 805.6200015660518
         }
       },
       "namib": {
@@ -4228,6 +4596,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 20.875875932279286,
+          "predicted_mean": 13.525440258636019
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 261.7889381868802,
+          "predicted_mean": 164.16169935633496
         }
       },
       "atacama": {
@@ -4266,6 +4642,14 @@
           "TU": 42.880463604712595,
           "IC": 26.973841879428623,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.021046922533872,
+          "predicted_mean": 1.8263682384494744
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 227.54994969015414,
+          "predicted_mean": 100.7115241464986
         }
       }
     }
@@ -5121,6 +5505,14 @@
           "TU": 0.11603918130559457,
           "IC": 0.11731167906802219,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.017918367459718,
+          "predicted_mean": 16.792732268160584
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 52.94352496681952,
+          "predicted_mean": 258.78398408414597
         }
       },
       "western_sahara": {
@@ -5159,6 +5551,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.38337578386003,
+          "predicted_mean": 16.70485992992195
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 48.85165157798101,
+          "predicted_mean": 206.04167131793906
         }
       },
       "arabia": {
@@ -5197,6 +5597,14 @@
           "TU": 2.9083488367779986,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.616375862735946,
+          "predicted_mean": 15.756528682444417
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 151.07287575708486,
+          "predicted_mean": 846.5170338409279
         }
       },
       "congo": {
@@ -5235,6 +5643,14 @@
           "TU": 0.31438349620836453,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 24.061435511846653,
+          "predicted_mean": 21.884194662424115
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1545.8683430635283,
+          "predicted_mean": 1071.5068390563274
         }
       },
       "amazon": {
@@ -5273,6 +5689,14 @@
           "TU": 0.9920656993826684,
           "IC": 0.9904618665827082,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.159200692022736,
+          "predicted_mean": 23.144717340091173
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 2287.143699334287,
+          "predicted_mean": 1478.656646641878
         }
       },
       "australia_interior": {
@@ -5311,6 +5735,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 23.301736090177304,
+          "predicted_mean": 17.753380345120494
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 395.1468747833359,
+          "predicted_mean": 682.5059559877279
         }
       },
       "california": {
@@ -5349,6 +5781,14 @@
           "TU": 31.30290825869505,
           "IC": 1.285766138187754,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 13.709960770048296,
+          "predicted_mean": 6.451126552215418
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 394.42002791250434,
+          "predicted_mean": 1031.0119582526552
         }
       },
       "mediterranean": {
@@ -5387,6 +5827,14 @@
           "TU": 4.06120862549436,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 15.78081896172012,
+          "predicted_mean": 11.150026197295277
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 501.7237969061166,
+          "predicted_mean": 635.9093086146819
         }
       },
       "balkans": {
@@ -5425,6 +5873,14 @@
           "TU": 3.475502250249364,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 11.612555891175948,
+          "predicted_mean": 9.42944426640953
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 758.0855046783321,
+          "predicted_mean": 817.9835054182226
         }
       },
       "europe_russia": {
@@ -5463,6 +5919,14 @@
           "TU": 30.128010500809886,
           "IC": 0.02560703978511549,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -1.4965059510743215,
+          "predicted_mean": 2.696194308978592
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 477.1442448380139,
+          "predicted_mean": 363.7452669163891
         }
       },
       "western_siberia": {
@@ -5501,6 +5965,14 @@
           "TU": 14.600901459203907,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -0.6108199111635619,
+          "predicted_mean": 3.167838984362888
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 517.5963081914376,
+          "predicted_mean": 291.024714932331
         }
       },
       "southern_eastern_siberia": {
@@ -5539,6 +6011,14 @@
           "TU": 27.240761168891154,
           "IC": 0.06901187121887623,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -4.1951048427831985,
+          "predicted_mean": 1.6371934607512988
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 454.7088746857886,
+          "predicted_mean": 279.46955566907803
         }
       },
       "east_asia": {
@@ -5577,6 +6057,14 @@
           "TU": 6.828419297264427,
           "IC": 1.0913879645782079,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.76122062362101,
+          "predicted_mean": 9.471280375535239
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 889.9389229989589,
+          "predicted_mean": 513.7249665568199
         }
       },
       "us_southeast": {
@@ -5615,6 +6103,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 17.694472815213707,
+          "predicted_mean": 15.60705041686114
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1367.9549877396341,
+          "predicted_mean": 794.7523534127661
         }
       },
       "namib": {
@@ -5653,6 +6149,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 20.875875932279286,
+          "predicted_mean": 13.043664194305288
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 261.7889381868802,
+          "predicted_mean": 164.52747832586098
         }
       },
       "atacama": {
@@ -5691,6 +6195,14 @@
           "TU": 39.40853183138316,
           "IC": 30.445773652758074,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.021046922533872,
+          "predicted_mean": 1.3910879296828242
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 227.54994969015414,
+          "predicted_mean": 99.92398641191862
         }
       }
     }
@@ -6546,6 +7058,14 @@
           "TU": 0.11731167906802219,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.017918367459718,
+          "predicted_mean": 22.131429152299873
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 52.94352496681952,
+          "predicted_mean": 255.06836601791247
         }
       },
       "western_sahara": {
@@ -6584,6 +7104,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.38337578386003,
+          "predicted_mean": 22.045070771789902
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 48.85165157798101,
+          "predicted_mean": 210.1285684216621
         }
       },
       "arabia": {
@@ -6622,6 +7150,14 @@
           "TU": 0.521484264741294,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.616375862735946,
+          "predicted_mean": 20.91881027522794
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 151.07287575708486,
+          "predicted_mean": 884.403881610169
         }
       },
       "congo": {
@@ -6660,6 +7196,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.31438349620836453
+        },
+        "annual_temperature_c": {
+          "observed_mean": 24.061435511846653,
+          "predicted_mean": 27.562072446751767
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1545.8683430635283,
+          "predicted_mean": 1037.9008222226137
         }
       },
       "amazon": {
@@ -6698,6 +7242,14 @@
           "TU": 1.3859566813151423,
           "IC": 0.197747407366217,
           "AL": 0.39882347728401724
+        },
+        "annual_temperature_c": {
+          "observed_mean": 25.159200692022736,
+          "predicted_mean": 29.05806313487417
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 2287.143699334287,
+          "predicted_mean": 1469.6743804095738
         }
       },
       "australia_interior": {
@@ -6736,6 +7288,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 23.301736090177304,
+          "predicted_mean": 23.011221021396825
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 395.1468747833359,
+          "predicted_mean": 712.6614363674877
         }
       },
       "california": {
@@ -6774,6 +7334,14 @@
           "TU": 7.900289287062893,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 13.709960770048296,
+          "predicted_mean": 9.082266632640435
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 394.42002791250434,
+          "predicted_mean": 1109.2303533162756
         }
       },
       "mediterranean": {
@@ -6812,6 +7380,14 @@
           "TU": 0.9950648315161039,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 15.78081896172012,
+          "predicted_mean": 13.937656732508277
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 501.7237969061166,
+          "predicted_mean": 646.9424704777509
         }
       },
       "balkans": {
@@ -6850,6 +7426,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 11.612555891175948,
+          "predicted_mean": 10.874190243523676
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 758.0855046783321,
+          "predicted_mean": 822.7996641797441
         }
       },
       "europe_russia": {
@@ -6888,6 +7472,14 @@
           "TU": 26.127501866384996,
           "IC": 0.41486157002645657,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -1.4965059510743215,
+          "predicted_mean": -0.3667498659749384
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 477.1442448380139,
+          "predicted_mean": 348.78714137403
         }
       },
       "western_siberia": {
@@ -6926,6 +7518,14 @@
           "TU": 14.261606938953708,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -0.6108199111635619,
+          "predicted_mean": 0.14193539331175972
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 517.5963081914376,
+          "predicted_mean": 282.26842494616983
         }
       },
       "southern_eastern_siberia": {
@@ -6964,6 +7564,14 @@
           "TU": 22.86452768575802,
           "IC": 0.5025968585339352,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": -4.1951048427831985,
+          "predicted_mean": -0.6831767658237121
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 454.7088746857886,
+          "predicted_mean": 274.12594103547303
         }
       },
       "east_asia": {
@@ -7002,6 +7610,14 @@
           "TU": 4.2102871102599355,
           "IC": 0.13994393692010149,
           "AL": 0.26465824519736186
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.76122062362101,
+          "predicted_mean": 12.360650933882978
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 889.9389229989589,
+          "predicted_mean": 540.0997372930304
         }
       },
       "us_southeast": {
@@ -7040,6 +7656,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 17.694472815213707,
+          "predicted_mean": 19.689006994662858
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 1367.9549877396341,
+          "predicted_mean": 868.3616493850366
         }
       },
       "namib": {
@@ -7078,6 +7702,14 @@
           "TU": 0.0,
           "IC": 0.0,
           "AL": 0.0
+        },
+        "annual_temperature_c": {
+          "observed_mean": 20.875875932279286,
+          "predicted_mean": 18.1565957108519
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 261.7889381868802,
+          "predicted_mean": 178.358990622747
         }
       },
       "atacama": {
@@ -7116,6 +7748,14 @@
           "TU": 41.27362953360268,
           "IC": 21.83158497061758,
           "AL": 1.7699812107910722
+        },
+        "annual_temperature_c": {
+          "observed_mean": 9.021046922533872,
+          "predicted_mean": 5.401702442686225
+        },
+        "annual_precipitation_mm": {
+          "observed_mean": 227.54994969015414,
+          "predicted_mean": 108.7110598617523
         }
       }
     },
@@ -7123,7 +7763,7 @@
       "passed": false,
       "decision": "rejected",
       "checks": {
-        "detailed_accuracy_improved": true,
+        "detailed_accuracy_at_least_70pct": false,
         "precipitation_rmse_not_worse": false,
         "sahara_arid_dominant": true,
         "western_sahara_arid_dominant": true,
@@ -7135,7 +7775,7 @@
         "amazon_tropical_majority": true,
         "australia_interior_arid_majority": false,
         "namib_arid_dominant": true,
-        "atacama_arid_dominant": false,
+        "atacama_precipitation_dry_and_calibrated": false,
         "east_asia_humid_majority": false,
         "us_southeast_humid_majority": false,
         "california_summer_dry_present": true,

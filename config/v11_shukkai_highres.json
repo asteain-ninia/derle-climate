@@ -1,0 +1,25 @@
+{
+  "model": "v0.11-shukkai-0.5deg-consistency-audit",
+  "grid": {
+    "width": 720,
+    "height": 360,
+    "cell_degrees": 0.5,
+    "circulation_base_degrees": 1.0
+  },
+  "scenario": "rift_trench",
+  "paths": {
+    "geography": "data/processed/shukkai_geography_05deg_ai.npz",
+    "earth_model_dir": "02_current_models/v11_earth/models",
+    "output_dir": "outputs/v11_shukkai_highres",
+    "archive": "outputs/shukkai_climate_v11_highres.zip"
+  },
+  "method": {
+    "description": "0.5-degree terrain-aware deterministic downscaling of the fixed Earth-v0.11 emulator; the planetary circulation base remains the accepted 1-degree solver. Source elevation faces obey the documented 0-200, 200-500, 500-1000, 1000-2000, and >2000 m bounds; continuous ridge structure comes from the archived 1-degree elevation field.",
+    "regional_refitting": false,
+    "lore_used_as_predictor": false,
+    "global_constraints_only": [
+      "8 C global area-weighted mean temperature",
+      "690 mm global land area-weighted mean precipitation"
+    ]
+  }
+}

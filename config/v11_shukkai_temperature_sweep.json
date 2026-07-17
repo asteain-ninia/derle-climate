@@ -1,0 +1,22 @@
+{
+  "model": "v0.11-shukkai-global-mean-temperature-sweep",
+  "scenario": "rift_trench",
+  "global_mean_temperature_c": [2.0, 5.0, 8.0, 11.0, 14.0],
+  "paths": {
+    "geography": "data/processed/shukkai_geography_05deg_ai.npz",
+    "earth_model_dir": "02_current_models/v11_earth/models",
+    "output_dir": "outputs/v11_shukkai_temperature_sweep",
+    "archive": "outputs/shukkai_temperature_sweep_v11.zip"
+  },
+  "controlled_variables": {
+    "target_land_precipitation_mm": 690.0,
+    "axial_tilt_deg": 19.505,
+    "bathymetry": "rift_trench",
+    "terrain_grid_degrees": 0.5,
+    "circulation_base_degrees": 1.0,
+    "earth_emulator_fixed": true,
+    "regional_refitting": false,
+    "lore_used_as_predictor": false
+  },
+  "interpretation": "This sweep treats global mean temperature as an external WorldSmith input. It does not infer stellar radiative balance, greenhouse strength, or CO2 abundance. Global land precipitation remains fixed at 690 mm to isolate thermal redistribution."
+}

@@ -13,3 +13,6 @@ outputs/*
 data/raw/*
 !data/raw/.gitkeep
 
+# Codex session archive (large binaries; preserved by physical copy, not git).
+docs/codex_session_2026-07-16/
+

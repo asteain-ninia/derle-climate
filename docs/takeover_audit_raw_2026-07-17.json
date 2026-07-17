@@ -1,0 +1,597 @@
+{
+ "audit_date": "2026-07-17",
+ "auditor": "Claude Fable 5 (Claude Code), workflow wf_82708edf-1fc: 6 parallel readers + 1 gap-check agent",
+ "source_project": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff",
+ "results": [
+  {
+   "key_facts": [
+    "プロジェクト目的: 架空惑星「出界」の地図・惑星条件から説明可能・再現可能な簡易気候モデルを構築し、最終的に河川・農業生産力・文明発祥地・交易路・侵攻回廊の推定へ接続する(AGENTS.md)。",
+    "最重要禁止事項: 出界の地形を壊れたモデルに合わせて変更してはならない。先に地球で検証してモデル側を直す(AGENTS.md絶対方針、CODEX_START_PROMPT.txt第7項)。",
+    "出界の全球平均気温8℃は暫定固定であり、帳尻合わせでの変更は禁止。パラメータ調整は世界個別の点フィットではなく物理的に説明できる全球項のみ許される。",
+    "惑星パラメータ(PROJECT_CONTEXT.md): 主星F9.7V(1.0653太陽質量・1.2879太陽光度)、惑星質量1.189地球質量、半径1.0489地球半径、重力1.0808G、地軸傾斜19.505°、自転周期28.4698地球時間、軌道長半径1.225AU、大気圧1.0208気圧。",
+    "気候は15分類コード(RF/MO/SV/HD/CD/HS/CS/MS/MW/SW/TC/BC/TU/IC/AL)を使用し、「熱・生態気候」と「乾湿度」は別軸で扱う(南極は生態気候IC＋乾湿度は極乾燥)。",
+    "引継ぎ時点の現在地(README_FIRST.md): 出界側最新はv0.5、地球側監査はv0.6で、地球44観測点の広域クラス一致率は52.3%(23/44)。この精度では大陸配置の変更判断に使ってはいけない。",
+    "地球側の既知の失敗(KNOWN_FAILURES_AND_ACCEPTANCE.md): アラビア半島・西サハラの過湿潤化、ロシア〜シベリアの過剰な砂漠/ステップ化(本来はTC/BC主体・北極海沿岸TU・南縁のみCS)、豪州内陸の過湿潤化、コンゴの過乾燥、アマゾン降水不足、カリフォルニアの冬雨・夏乾燥を再現不可、粗い疑似標高による沿岸都市の高山扱い。",
+    "最初の受入目標(地球側): 実DEM利用、南極がIC、ロシア全域でTC+BC優勢、アラビア・西サハラ大半が乾燥、東アジア・米国南東部が湿潤、アマゾン・コンゴが熱帯湿潤、カリフォルニア・地中海に夏季乾燥(MS)——これらを地域別の手書き補正なしで達成すること。",
+    "出界側の受入条件: デーレ中核は温帯(熱帯化禁止)、ルティアは熱帯維持、シャンテリャ本体は大半が非砂漠(東岸モンスーン/湿潤)、ウィル地域は地域面積の過半または景観優勢域が乾燥、デラドゥア狭海沿岸は乾燥、海底仮説3案(全面浅海/浅棚＋中央リフト深溝/全面深海)を並列比較し一案に早期固定しない。",
+    "データソース(DATA_SOURCES.md): NOAA ETOPO 2022(実標高・海底地形)、Beck et al. Köppen–Geiger観測ラスター(全球混同行列の正解)、WorldClim 2.1(月別気温・降水平年値)。取得物はdata/raw/、加工物はdata/processed/に置き、URL・版・期間・解像度・ライセンス・SHA256をdata/manifest.jsonに記録する。",
+    "受入ゲートの実装はscripts/evaluate_earth_models.pyのacceptance_gate()関数(144行目)で、detailed_accuracy_at_least_70pct、sahara_arid_dominant(≥90%)、arabia_arid_majority(≥70%)、congo_tropical_majority(≥80%)、california_summer_dry_present(MS≥25%)、atacama_precipitation_dry_and_calibrated(≤300mm・誤差≤75mm)など20チェックを定義。ルールは「全クリティカルチェック合格必須、全球集計指標だけの改善では不十分」。",
+    "最新状況(reports/HANDOFF_STATUS_2026-07-16.md): 地球v0.11が20/20ゲート通過。15分類面積重み一致率89.46%、大区分94.08%、年平均気温RMSE 0.307°C、年降水RMSE 40.48mm、月降水RMSE 9.22mm、降水位相誤差中央値0.076か月。",
+    "ただし2026-07-17のClaude Fable 5独立査読による空間OOF再検証で、配備パイプラインのOOF一致率は15分類56.54%・大区分73.66%に低下。従来の70.08%は別の直接分類器の値。v0.11の出界転用は「高信頼で採用」から「再検証を要する暫定転用」へ格下げされた。",
+    "出界v0.11(1°・3海底仮説)の結果: 全案で全球平均気温8.000°C・陸域平均降水690.0mm。ウィル乾燥42.32〜45.49%、デラドゥア沿岸乾燥24.55〜25.84%で設定(過半乾燥)に未達だが、これはモデルを局所補正する理由ではなく地形・海峡構造・設定の再検討対象とされている。",
+    "デーレ0.5°監査(中央リフト海溝案): 年平均17.45°C、年降水1,182mm、温帯合計85.57%(うちMW 75.29%)、熱帯7.63%で「デーレ中核は主に温帯」の設定と強く整合。",
+    "再現性の制約(README.md): 旧コードが参照したclimate_model_v03.npzが引継ぎパックに含まれず、元のsst_anomは復元不能。出界側は海流関数でSST偏差を再構築し、アーカイブ済みv0.5と区別して出力する。",
+    "フェーズ計画(NEXT_TASK.md): A可搬化(/mnt/dataハードコード排除)→B地球正解データ基盤→C自動採点器(全球/地域別混同行列・面積重みF1・境界距離)→D物理モデル改善(優先1位は実標高による温度・雨陰)→E出界へ反映。地球で改善して出界の設定整合性も上がる変更のみ採用。",
+    "推奨subagent分担(AGENTS.md): earth-eval(観測データ取得・全球混同行列)、atmosphere-model(風・降水・水蒸気トレーサー)、shukkai-geography(海陸・標高・地域ポリゴン・海底仮説の地質整合性)、reviewer(過学習・局所補正・座標誤認の監査、出力図の目視確認)。",
+    "コード品質規約: Python 3.11+、絶対パス禁止でpathlib.Path＋設定ファイル使用、固定乱数シード、各バージョンの設定値をJSON/YAML保存、最低限の単体テストとして「極地分類が乾燥分類に上書きされない」「最寒月18℃未満の地点が熱帯にならない」「海洋/陸セルの混同なし」を要求。",
+    "報告義務: 毎回「地球評価が改善したか」と「出界の主要地域(ウィル・デラドゥア沿岸・デーレ中核・ルティア・シャンテリャ本体・イノン・北方諸国)がどう変化したか」を同時に報告する。推定値や地域定義を変更する場合は根拠と不確実性を記録する。"
+   ],
+   "files": [
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\AGENTS.md",
+     "role": "プロジェクト規約の本体。絶対方針(地形変更禁止・地球ファースト検証・8℃固定・点フィット禁止)、subagent分担、コード品質規約"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\README_FIRST.md",
+     "role": "引継ぎ時点の現在地(v0.5/v0.6、44観測点一致率52.3%)と重要世界設定の要約"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\README.md",
+     "role": "ローカル作業版のセットアップ・実行手順(v0.5〜v0.11)、出力先一覧、climate_model_v03.npz欠落によるSST再構築の説明"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\00_read_me\\CODEX_START_PROMPT.txt",
+     "role": "初回作業指示7項目(Git初期化、/mnt/data排除、地球評価パイプライン、重点監査地域、地形変更禁止)"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\00_read_me\\PROJECT_CONTEXT.md",
+     "role": "惑星物理値、標高凡例(5段階、2000m以上は均一高原禁止)、地域設定(ウィル/デラドゥア狭海/シャンテリャ/デーレ)、気候コード15分類の定義"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\00_read_me\\NEXT_TASK.md",
+     "role": "フェーズA〜Eの実装計画と物理モデル改善の優先順位10項目"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\00_read_me\\KNOWN_FAILURES_AND_ACCEPTANCE.md",
+     "role": "地球側の既知問題一覧、地球評価の自動化要件8項目、最初の受入目標、出界側の受入条件"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\00_read_me\\DATA_SOURCES.md",
+     "role": "外部データソース(ETOPO 2022、Beck Köppen–Geiger、WorldClim 2.1)とdata/manifest.jsonへの来歴記録義務"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_earth_models.py",
+     "role": "受入ゲートの実装。acceptance_gate()関数(144行目)に20チェックと「全チェック合格必須」ルール"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\HANDOFF_STATUS_2026-07-16.md",
+     "role": "最新ステータス。地球v0.11の20/20ゲート通過、OOF再検証による暫定転用への格下げ、出界v0.11・デーレ0.5°監査の数値"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_reference_invariants.py",
+     "role": "分類不変条件の単体テスト(参照実行の再現性検証)"
+    }
+   ],
+   "risks": [
+    "00_read_me配下の文書は引継ぎ時点(v0.5/v0.6、一致率52.3%)のスナップショットで古い。実際の最新状態はv0.11(20/20ゲート通過)であり、reports/HANDOFF_STATUS_2026-07-16.mdとREADME.mdの方が現況を反映している。両者を混同すると進捗を大幅に誤認する。",
+    "地球v0.11の89.46%は全球校正(訓練域込み)の値。空間OOFでは56.54%まで落ちることが2026-07-17の独立査読で判明しており、高い方の数値を根拠に出界の設定改訂を確定してはいけない(出界転用は「再検証を要する暫定転用」扱い)。",
+    "ウィル乾燥42〜45%・デラドゥア沿岸乾燥25%前後は受入条件(過半乾燥)未達だが、これを地形やパラメータの局所補正で解決するのは規約違反。齟齬は地形・海峡構造・設定の再検討対象であり、モデルを出界に合わせる理由にしてはならない。",
+    "シャンテリャ保護領とシャンテリャ本体は別物(本体はもっと東の大陸東岸)。v0.4以前の「全面砂漠」事故は座標誤認とモデルバグの複合であり、座標・地域の取り違えに前歴がある。",
+    "標高地図の「2000m以上」は上限不明で、均一な3000m高原として扱ってはいけない(谷・山麓・稜線の推定が必要)。",
+    "climate_model_v03.npzと正式SST入力が欠落しているため、v0.5の完全再現は不可能。出界側SST偏差は海流関数による再構築版であり、アーカイブ済みv0.5と区別して扱う。デラドゥア海底3案も決定論的感度仮説のまま。",
+    "全球平均8℃と地軸傾斜19.505°は帳尻合わせで変更禁止。北方を暖めるために平均を上げてデーレを熱帯化させる操作は明示的に禁止されている。",
+    "熱・生態気候と乾湿度は別軸という規約があり、極地分類が乾燥分類に上書きされないことがテスト要件。混同行列評価時にこの2軸を混ぜると誤評価する。",
+    "出界の風土設定(ウィル乾燥など)は正解データではなく「整合性監査仮説」。予測特徴量にも学習目標にも使ってはならない(v0.11のXGBoostエミュレータは128特徴量から絶対経度・地域名・観測クラスを意図的に除外している)。",
+    "一点の都市・観測点判定より地域ポリゴン・面積構成・境界位置を重視する規約。44観測点一致率の改善だけを根拠に採用判断してはいけない。"
+   ]
+  },
+  {
+   "key_facts": [
+    "v11の状態「暫定転用」は3ファイルに記録: config/v11_earth.json の decision.status=\"provisional_transfer_revalidation_required\"、reports/CLAUDE_FABLE_REVIEW_V11.md の「状態変更」節（高信頼で採用→再検証を要する暫定転用）、reports/HANDOFF_STATUS_2026-07-16.md の結論節。",
+    "モデルファイル形式はpklなし: XGBoost回帰器は .ubj (UBJSON) 形式で 02_current_models/v11_earth/models/precipitation_v11.ubj (16.4MB) と temperature_v11.ubj (11.3MB)、XGBRegressor().load_model() で読込 (simulate_shukkai_v11.py の load_regressor())。物理基礎場は base_earth_physics.npz (2.2MB)、出力格子は earth_model_v11.npz / climate_model_v11.npz (11.7MB) / climate_model_v11_05deg.npz (16.9MB) の .npz。",
+    "Earth v11 全球校正（確定・ただし再代入性能）: 15分類89.46%（季節位相修正前90.02%、-0.56pt）、大区分94.08%、年気温RMSE 0.307°C、年降水RMSE 40.48mm、月降水RMSE 9.216mm、位相誤差中央値0.076か月/P90 0.261か月、受入ゲート20/20 PASS（従来17+月次3）。",
+    "Fable査読の最大の発見（確定）: 配備と同一の月別T/P回帰→規則分類パイプラインの空間OOF（60°経度6fold・境界±15°除外・128特徴・cuda・約101秒）は15分類56.54%/大区分73.66%、年気温RMSE 2.51°C、年降水RMSE 650mm、位相P90 4.75か月と大幅に低い。従来引用の70.08% OOFは別の直接分類器の値で配備回帰の汎化値ではない。",
+    "OOFのfold別最弱は120–60°W帯46.06%と0–60°E帯52.48%で、ユーザーの地図目視指摘（北米西部・南米・コンゴ・西欧）と弱点が一致。",
+    "OOF比較で物理基礎場100%が64.88%/79.47%、基礎場90%+ML10%が65.15%と、深いXGBoost(深さ8)の56.54%を上回る＝XGBoostは未知経度帯で物理基礎場をほぼ改善していない（空間記憶の疑い、深さ4の59.30%>深さ8も傍証）。",
+    "出界v11転用（仮説）: Earthモデル固定・地域再学習なし、出界固有操作は全球平均8.000°Cの単一オフセットと陸域平均降水690.0mmの単一倍率のみ。config/v11_shukkai.json の decision.status=\"consistency_audit\"、地軸傾斜19.505°、海底3案(shallow_shelf/rift_trench/deep_strait)。",
+    "出界1°監査結果（仮説）: デーレ温帯79.5–84.0%・ルティア熱帯68.9–69.8%・シャンテリャ乾燥5.1%は設定と整合、ウィル乾燥42.3–45.5%とデラドゥア沿岸乾燥24.6–25.8%は期待値50%に未達で全3海底案とも齟齬。齟齬はモデル補正でなく地形・海峡・設定の再検討対象。",
+    "デーレ0.5°監査（暫定値・rift_trench案）: 年平均17.45°C、年降水1,182mm、温帯85.57%、熱帯7.63%、MW 75.29%、MS 9.33%。旧「デーレMS 37.5%」は修正前分類器由来で撤回済み。",
+    "温度掃引（2/5/8/11/14°C、config/v11_shukkai_temperature_sweep.json）: 設定仮説との重なり最大は8°C前後、線形補間でルティア熱帯50%到達≈7.2°C・デーレ熱帯10%到達≈8.4°Cから候補帯7.2–8.4°C。ウィル乾燥50%は≈13.7°Cまで不成立、デラドゥアは全ケース未達。",
+    "傾斜×温度掃引（8–11°C×傾斜10/15/19.505/23.44/30°の20ケース）でシャンテリャMS過大の主因は傾斜でなく分類器の季節窓バグ（北半球夏半年を5–10月と誤設定→4–9月/南半球10–3月へ修正）と判明。修正後MSは3.1–7.2%、現設定19.505°でMW 79.2–83.6%。修正の採用は config/v11_shukkai_tilt_temperature_sweep.json の classification_diagnostic.corrected_model_status=\"adopted_after_earth_revalidation\" に記録。",
+    "reports/earth_validation_v11.md は存在しない（v07–v10は.json+.md+.pngの3点セットだがv11は.jsonのみ、88,986バイト）。同jsonの validation_scope.warning に「全格子スコアは校正適合。転用主張は配備連続パイプラインの緩衝付き経度OOFを使え」と明記。",
+    "reports/v11_artifact_manifest.tsv は古い: earth_validation_v11.json を46,404バイトと記録するが現物は88,986バイト（OOF診断追記後に未更新）。SHA256照合は失敗する。",
+    "v11の全成果物はgit未コミット: 最終コミットは ca20be1「fix: reject v10 with critical-region acceptance gates」(v10棄却)で、v11のconfig/reports/モデル/スクリプト等32エントリが変更・未追跡のまま。",
+    "02_current_models/v11_earth の中身: train_earth_v11.py（main/load_v10_physics/load_evaluator/regressor、9,085バイト）と models/（base_earth_physics.npz, feature_names.json=128特徴, precipitation_v11.ubj, temperature_v11.ubj）。学習設定はseed 20260716、降水がtweedie(power1.35)・n_estimators 1100・depth 8、気温がsquarederror・900・depth 8。",
+    "02_current_models/v11_shukkai の中身: モデルバイナリなし（Earthモデルを参照）で4スクリプトのみ — simulate_shukkai_v11.py（predict_scenario/consistency_audit/regional_stats）、simulate_shukkai_v11_highres.py（0.5°決定論ダウンスケール、循環基底は1°）、simulate_shukkai_v11_temperature_sweep.py、simulate_shukkai_v11_tilt_temperature_sweep.py。",
+    "特徴量契約（確定方針）: 128特徴から絶対経度・地域名・観測気候クラス・観測点IDを除外。出界設定は予測変数にも学習目標にも不使用（lore_used_as_predictor: false）。",
+    "テストは9ファイル計44件（test_v11_emulator_and_shukkai_audit.py 15件、test_v11_continuous_oof.py 3件含む）で全PASSと HANDOFF_STATUS に記録。0.5°惑星制約は8.000000°C・689.999982mm・月降水閉合誤差0mm。",
+    "現状「比較的安全」とされる成果物: 1°の相対的年平均気温・大区分・物理基礎場・海底シナリオ間の差分。確定版を作ってはいけないもの: 詳細15区分境界・0.5°局地境界・絶対水収支・河川・植生・農業・雪氷・災害図。",
+    "次段階の最優先はSST再構成器のEarth閉ループ試験（Fable指摘でコード上の懸念確認済み・試験未実施）。続いて物理基礎場中心の空間CV補正器再設計、適用域・信頼度レイヤ作成、0.5°ダウンスケールのEarth再現試験、ΔT×P感度行列。"
+   ],
+   "files": [
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_earth.json",
+     "role": "Earth v11学習設定。decision.status=\"provisional_transfer_revalidation_required\" が「暫定転用」の機械可読な記録本体。128特徴契約とXGBoostハイパーパラメータを定義"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_shukkai.json",
+     "role": "出界1°転用設定。status=\"consistency_audit\"、8°C/690mm/傾斜19.505°/海底3案/5地域の期待プロファイル（監査仮説であり学習目標ではない）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_shukkai_highres.json",
+     "role": "0.5°ダウンスケール設定（rift_trench固定、720×360格子、循環基底1°、地域再学習なし）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_shukkai_temperature_sweep.json",
+     "role": "全球平均気温掃引設定（2/5/8/11/14°C、降水690mm固定、外生入力扱い）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_shukkai_tilt_temperature_sweep.json",
+     "role": "傾斜×温度2次元掃引設定。季節窓バグ修正の採用記録（classification_diagnostic）を含む"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\CLAUDE_FABLE_REVIEW_V11.md",
+     "role": "Fable査読報告（2026-07-17）。状態変更の理由、OOF診断表、fold別成績、実装した改善、次段階5項目の一次資料"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\HANDOFF_STATUS_2026-07-16.md",
+     "role": "引継ぎステータス総括。校正89.46%とOOF 56.54%の両論併記、出界3海底案の監査表、デーレ0.5°結果、44テストPASS"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\earth_validation_v11.json",
+     "role": "Earth v11検証の全数値（88,986バイト）。acceptance_gate 20/20、season_phase_fix、validation_scope内に直接分類OOF(70.08%)と配備連続パイプラインOOF(56.54%)を区別して格納。.md版は存在しない"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\SHUKKAI_TEMPERATURE_SWEEP_V11.md",
+     "role": "温度掃引報告。候補帯7.2–8.4°Cの根拠と齟齬（ウィル/デラドゥア）の整理"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\SHUKKAI_TILT_TEMPERATURE_SWEEP_V11.md",
+     "role": "傾斜×温度掃引報告。季節窓バグ（5–10月→4–9月）の発見と89.46%再受入の記録"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\v11_artifact_manifest.tsv",
+     "role": "v11成果物のSHA256マニフェスト。ただしearth_validation_v11.json追記後に未更新で古い（46,404 vs 実88,986バイト）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_earth\\train_earth_v11.py",
+     "role": "Earth v11学習スクリプト（main/load_v10_physics/regressor）。models/に.ubj 2本とbase_earth_physics.npzとfeature_names.json(128特徴)を出力"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_shukkai\\simulate_shukkai_v11.py",
+     "role": "出界1°転用スクリプト（predict_scenario/consistency_audit/load_regressor）。同ディレクトリにhighres版・温度掃引版・傾斜掃引版の計4本、モデルバイナリはなし"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_earth\\models\\precipitation_v11.ubj",
+     "role": "配備用XGBoost月別降水回帰器（UBJSON、16.4MB）。temperature_v11.ubj(11.3MB)と対"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\outputs\\v11_shukkai\\climate_model_v11.npz",
+     "role": "出界1°計算結果格子（11.7MB）。README_v11.mdに3海底案の監査表。0.5°版はoutputs/v11_shukkai_highres/climate_model_v11_05deg.npz(16.9MB)"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_v11_continuous_oof.py",
+     "role": "Fable査読で追加された配備連続パイプライン空間OOF診断スクリプト（56.54%の出所）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\src\\shukkai_climate\\emulator_v11.py",
+     "role": "v11エミュレータ共通実装（未コミット）"
+    }
+   ],
+   "risks": [
+    "89.46%/94.08%/20-20ゲートは全球校正＝再代入性能であり、転用（汎化）性能ではない。転用主張に使えるのは配備連続パイプラインOOFの56.54%/73.66%のみ。この2系統を混同すると引き継ぎが破綻する。",
+    "70.08%というOOF値は診断専用の別モデル（直接分類器）のもの。配備されている月別T/P回帰パイプラインの汎化値として引用してはならない（earth_validation_v11.jsonでも status=\"diagnostic_only_not_an_adoption_candidate\" と明記）。",
+    "v11の全成果物（config/reports/モデル/スクリプト32エントリ）はgit未コミット。最終コミットはv10棄却(ca20be1)で止まっており、リポジトリのHEADだけ見るとv11が存在しないように見える。",
+    "reports/v11_artifact_manifest.tsv のバイト数・SHA256は現物と不一致（earth_validation_v11.jsonがOOF追記で46,404→88,986バイトに成長）。マニフェスト照合による完全性検証は失敗する。",
+    "earth_validation_v11.md と earth_validation_v11.png は存在しない（v07–v10には有る）。.jsonのみが正であり、.mdを探して古いv10版を誤参照しないこと。",
+    "出界の全結果（3海底案の乾燥率、デーレ0.5°の85.57%等）は「再現可能な暫定仮説」であり確定値ではない。特にウィル/デラドゥアの齟齬を理由にモデルを地域補正することは方針として明示的に禁止されている。",
+    "温度掃引の乾燥トレンドは「ΔT一様オフセット×降水総量固定」という制約下の値で、定量的結論（設定の最終決定）には使わないとFable査読で確認済み。候補帯7.2–8.4°Cも線形補間の参考値。",
+    "旧文書値（15分類90.02%、ゲート17/17、デーレMS 37.5%）は季節位相修正で撤回済み。古いレポートやv10以前の文書からこれらを引用しないこと。",
+    "ルティアの位置（約73°W, 2.5°N）はIllustrator文字アンカーから復元した暫定監査楕円で正式境界ではない。また旧climate_model_v03.npz/正式SST入力は欠落したままで、海底3案は決定論的感度仮説にとどまる。",
+    "モデル本体はpklでもnpzでもなく .ubj（XGBoost UBJSON）。npzは物理基礎場と出力格子。形式を取り違えてロードコードを書かないこと（load_model()必須）。",
+    "0.5°版は完全な0.5°動力学ソルバーではなく、循環基底1°の決定論的地形ダウンスケール。「0.5°ソルバー」と誤記しない。"
+   ]
+  },
+  {
+   "key_facts": [
+    "テストは tests/ 配下の9ファイル・計44件（evaluation 8、reference_invariants 6、v07 3、v08 3、v09 1、v10_shukkai_transfer 2、v10_temperature_calibration 3、v11_continuous_oof 3、v11_emulator_and_shukkai_audit 15）で、2026-07-17時点で `python -m pytest tests -q` は44件全パス。",
+    "Earth受入ゲート20項目は scripts/evaluate_earth_models.py の acceptance_gate() (144-194行) で定義され、精度2件（detailed_accuracy>=0.70、降水RMSEがv09基準以下）＋月次降水3件＋重点地域15件（sahara/western_sahara乾燥>=90%、congo/amazon熱帯>=80%、west_siberia TC+BC>=70%、california MS>=25% 等）で構成、「全チェック通過のみ採用」ルール。",
+    "20項目ゲートのテスト強制は test_v11_emulator_and_shukkai_audit.py の test_earth_v11_passes_every_gate_and_separates_calibration_from_oof が reports/earth_validation_v11.json の acceptance_gate.passed==True と all(checks.values())（20項目全True）を検証し、test_adopted_earth_season_phase_fix_still_passes_every_gate が季節位相修正採用後も全ゲート通過＋broad精度>=0.90を再確認する。",
+    "ゲートの負の対照として test_v10_temperature_calibration.py::test_v10_is_not_accepted_on_aggregate_metrics_alone が reports/earth_validation_v10.json の decision=='rejected' と4つの失敗チェック（detailed_accuracy_at_least_70pct、precipitation_rmse_not_worse、west_siberia_tc_bc_dominant、congo_tropical_majority がFalse）を固定し「集計値だけでは採用しない」原則を保証する。",
+    "月次3ゲートのうち受入ゲートに入るのは (1)monthly_precipitation_metrics_finite (2)円環位相の加重中央値<=0.5ヶ月 (3)加重p90<=1.5ヶ月 の3チェックのみで、季節性指数(閾値0.2)は評価適格セルの選別条件、振幅比(first_harmonic_amplitude_ratio)はレポート記載のみでゲート化されていない。",
+    "円環位相・季節性指数・振幅比の3指標は src/shukkai_climate/evaluation.py の precipitation_seasonality_metrics() (144-224行) が年間第1調和(1月=角度0)で計算し、位相誤差は np.angle(predicted*conj(observed))*12/2π の最短円環距離で月単位換算する。",
+    "月次指標の単体テストは test_evaluation.py の test_precipitation_phase_reports_one_month_circular_shift（1ヶ月シフト→位相誤差中央値1.0・振幅比1.0）と test_precipitation_phase_wraps_december_to_january（12月→1月の巻き戻しも誤差1.0ヶ月）で円環性を保証する。",
+    "v11実測の月次指標値は位相誤差加重中央値0.0759ヶ月・p90 0.2607ヶ月・振幅比中央値0.9738・適格陸面積率0.755で、ゲート閾値(0.5/1.5)に対して大きな余裕がある。",
+    "出界(Shukkai)v0.11のバイト完全一致（ハッシュ）回帰テストは存在しない。reports/v11_artifact_manifest.tsv に6成果物のsha256が記録されているが、どのテストも照合しない。数値固定は summary.json 経由の等値・狭許容誤差アサーションで行われる。",
+    "出界v0.11の数値固定の実体は test_highres_shukkai_preserves_planet_constraints_without_lore_fit で、outputs/v11_shukkai_highres/summary.json の temperature_area_mean_c==8.0(±1e-4)、land_precipitation_area_mean_mm==690.0(±1e-3)、precipitation_closure_max_abs_mm<1e-6、監査ステータス'discrepancies_found'、derle_mainly_temperate/derle_not_tropical/planet_not_globally_overdry==True を固定する。",
+    "温度スイープの回帰固定は config と summary の温度リスト [2.0,5.0,8.0,11.0,14.0]°C の完全一致、各runの惑星拘束(温度±1e-4、降水690mm±1e-3)、runs[2](8°C)の rutia_tropical_majority==True と derle_not_tropical==True、runs[3](11°C)の derle_not_tropical==False という具体的ブール値まで固定する。",
+    "傾斜×温度スイープは summary.json の温度[8,9,10,11]×傾斜[10.0,15.0,19.505,23.44,30.0]の20run完全一致、各runの惑星拘束、シャンテリヤ季節診断(season_aligned_MS_pct<10%、MW_pct>50%)、annual_{tag}.npz のK/K_season_aligned形状(180,360)とaccepted!=alignedの存在を固定する。",
+    "配列レベルの完全一致(assert_array_equal)は test_v08_etopo.py のみで、outputs/v08_earth/earth_model_v08.npz の land/elev が data/processed/etopo2022_surface_1deg.npz と同一(地理の無改変パススルー)であることを保証する。",
+    "月次降水の収支閉合は3箇所で保証: v07出力(Pm.sum(axis=0)==P、rtol=1e-10)、v11高解像度npz(atol=1e-6)、summary.jsonのprecipitation_closure_max_abs_mm<1e-6。",
+    "リーク防止の保証: test_v11_features_are_region_independent が 02_current_models/v11_earth/models/feature_names.json の128特徴に longitude/region/point_id/observed_class を含まないこと、test_shukkai_v11_uses_lore_as_an_audit... が config/v11_shukkai.json のstatus=='consistency_audit'で'acceptance'キー不在（伝承はモデルゲートでなく監査）であることを検証する。",
+    "OOF診断は test_v11_continuous_oof.py が scripts/evaluate_v11_continuous_oof.py を importlib で読み込み、経度6分割foldの全列被覆1回・日付変更線をまたぐバッファ24°のラップ・regularized_parameters('conservative'→max_depth 5、'shallow'→max_depth 4)を検証し、earth_validation_v11.json 側で spatial_oof_diagnostic.status=='diagnostic_only_not_an_adoption_candidate' かつOOF精度>=0.70を固定する。",
+    "v07/v09/v10のシミュスクリプトは import せず、ソースを '# ---(区切り)\\nearth_cfg=' で分割した前半を exec して関数(classify_v07、temperature_v09/v10、simulate_core_v09/v10)を取り出す方式。v10テストは全球面積加重平均気温が14.2°C(±1e-9)に保存されることも検証する。",
+    "基本不変量は test_reference_invariants.py が保証: land/oceanの排他的完全被覆、最暖月<0°CはIC固定、最寒月<18°Cは熱帯禁止、海洋セルK==-1、サハラ(13E,23N)/アラビア(45E,24N)は乾燥・アマゾン(60W,3S)/コンゴ(23E,0N)はRF/MO、稼働スクリプトに'/mnt/data'パス不在。",
+    "領域マスクは config/earth_regions.geojson から load_region_masks() で1°格子にラスタライズされ16領域全てが非空であることを test_audit_regions_rasterize_on_model_grid が保証する。",
+    "季節位相修正(season_phase_fix)は北半球夏=4-9月/南半球夏=10-3月に修正済みで status=='adopted'、変更陸面積0.768%(<2%閾値)、classify_koppen の単体テスト2件（北緯29°で4-9月窓→MW判定、南北対称の暦整合→MS判定）が emulator_v11.py 実装を直接保証する。"
+   ],
+   "files": [
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_v11_emulator_and_shukkai_audit.py",
+     "role": "最大のテストファイル(15件)。Earth v11の20項目ゲート強制、出界v0.11(高解像度・温度スイープ・傾斜スイープ)の数値固定、伝承=監査原則、classify_koppen季節窓の単体テスト"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_evaluation.py",
+     "role": "評価ライブラリの単体テスト8件。円環位相(1ヶ月シフト・12月→1月ラップ)、振幅比、Beckコード対応、面積重み、16領域ラスタライズ"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_earth_models.py",
+     "role": "acceptance_gate()(144-194行)でEarth受入ゲート20項目を定義・計算し reports/earth_validation_v*.json に書き出す"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\src\\shukkai_climate\\evaluation.py",
+     "role": "precipitation_seasonality_metrics()(144-224行)が円環位相・季節性指数・振幅比を第1調和で実装。MODEL_CODES、confusion、boundary_distance_km等の評価関数群"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\earth_validation_v11.json",
+     "role": "20項目ゲート全True(passed:true)の正本。月次指標実測値(位相中央値0.0759ヶ月等)、season_phase_fix、spatial_oof_diagnosticを含みテストが直接読む"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\outputs\\v11_shukkai_highres\\summary.json",
+     "role": "出界v0.11高解像度の数値固定対象(8.0°C/690mm/閉合<1e-6/監査ブール値)"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\outputs\\v11_shukkai_tilt_temperature_sweep\\summary.json",
+     "role": "傾斜×温度20runの数値固定対象。annual_{tag}.npz(K_season_aligned含む)も同ディレクトリ"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\v11_artifact_manifest.tsv",
+     "role": "v11成果物6点のsha256記録。ただしテストからは未参照(ハッシュ照合は手動)"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_reference_invariants.py",
+     "role": "v06参照モデルのKöppen不変量6件(極地IC固定・熱帯18°C境界・海洋-1・サハラ/アマゾン地点チェック)"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_v11_continuous_oof.py",
+     "role": "経度OOF fold機構(6分割・バッファ24°の日付変更線ラップ)と正則化プロファイルの単体テスト3件"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\tests\\test_v10_temperature_calibration.py",
+     "role": "v10温度較正(検証RMSE<4.2、逓減率-7〜-5°C/km、空間ホールドアウト)とv10ゲート棄却の固定"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\earth_regions.geojson",
+     "role": "受入ゲートが参照する16重点領域ポリゴンの定義"
+    }
+   ],
+   "risks": [
+    "「出界v0.11数値の完全一致回帰テスト」はバイト同一・ハッシュ照合の形では存在しない。実体は summary.json 経由の等値＋狭許容誤差(±1e-4/±1e-3/<1e-6)アサーションであり、reports/v11_artifact_manifest.tsv のsha256はテスト未強制。npz配列そのものの値固定テストもない(形状・符号・閉合のみ)。",
+    "テストは保存済み成果物(outputs/、reports/)を読むだけで、シミュレーションや評価パイプラインを再実行しない。成果物を再生成せずコードだけ変えてもテストは通ってしまう(v07/v08テストのみ「Run simulate_earth_v0X.py before the regression suite」のassertで存在を要求)。",
+    "月次3ゲートの内訳を誤解しやすい: 受入ゲートで強制されるのは有限性・位相中央値<=0.5ヶ月・位相p90<=1.5ヶ月の3チェックで、季節性指数(閾値0.2)は適格セル選別条件、振幅比は計算・記録のみでゲートではない。",
+    "v07/v09/v10のテストはスクリプトソースを文字列 '# ---(ハイフン75個)\\nearth_cfg=' で分割してexecする方式のため、対象スクリプトの区切りコメントや変数名(earth_cfg)を変更するとテストが静かに壊れる。",
+    "earth_reference() は outputs/v06_earth/earth_model_v06.npz を優先し、無ければ 02_current_models/v06_earth/ へフォールバックする二重参照。どちらを検証しているかは実行環境の成果物有無に依存する。",
+    "出界v0.11高解像度の監査ステータスは 'discrepancies_found'(不一致あり)がテストで固定された正であり、'consistent' に変わったらテストが落ちる設計。「不一致=バグ」ではなく「伝承は監査であってゲートでない」という思想の固定である点に注意。",
+    "温度スイープ固定の runs[3](11°C)で derle_not_tropical==False(=デーレが熱帯化する)は意図された固定値。8°C(runs[2])が正準運転点であり、11°C以上で伝承と矛盾すること自体が保証内容。",
+    "tests/ 直下に conftest.py はなく、test_evaluation.py と test_v11_emulator_and_shukkai_audit.py が各自 sys.path.insert(0, ROOT/'src') を行う。テストを個別実行する場合はリポジトリルート基準の相対パス(ROOT = tests/../)が前提。"
+   ]
+  },
+  {
+   "key_facts": [
+    "パイプライン順序は bootstrap_processed_inputs.py → fetch_earth_validation_data.py →（v10: calibrate_temperature_v10.py → evaluate_earth_models.py → evaluate_shukkai_v10_ablation.py）→ 02_current_models/v11_earth/train_earth_v11.py（学習）→ evaluate_v11_season_phase_fix.py → evaluate_v11_continuous_oof.py → evaluate_v11_oof_blend.py → evaluate_v11_oof_classifier_sweep.py →（出界転用: simulate_shukkai_v11.py → build_shukkai_highres_geography.py → simulate_shukkai_v11_highres.py → simulate_shukkai_v11_tilt_temperature_sweep.py → render_v11_tilt_temperature_sweep.py）",
+    "bootstrap_processed_inputs.py は 02_current_models/v06_earth/earth_model_v06.npz と v05_shukkai/climate_model_v05.npz から data/processed/earth_geography_1deg.npz と shukkai_geography_1deg_inferred.npz を生成し data/manifest.json に sha256 を記録する（CPU・数秒）",
+    "fetch_earth_validation_data.py は Beck et al. 2023 Köppen–Geiger figshare v2（file_id 61012822/61012813、MD5検証）と NOAA ETOPO 2022（OPeNDAP 60秒格子を1°サンプリング）を取得し、観測正解 koppen_geiger_1991_2020_1deg.tif / koppen_climate_1991_2020_1deg.nc / etopo2022_surface_1deg.npz を data/processed/ に作る（ネットワーク律速）",
+    "evaluate_earth_models.py は v06〜v10 の5モデルを一括評価して reports/earth_validation_v10.{json,md,png} を生成するだけでなく、evaluate()・acceptance_gate()（20項目地域ゲート）・plot_comparison() が全v11評価スクリプトから importlib.util 経由でモジュール再利用される中核",
+    "v11学習本体は scripts/ ではなく 02_current_models/v11_earth/train_earth_v11.py で、build_feature_cube（src/shukkai_climate/emulator_v11.py）の128特徴から XGBoost 月別降水（reg:tweedie 1.35、n_estimators=1100）と気温（reg:squarederror、n_estimators=900）を学習し outputs/v11_earth/earth_model_v11.npz と models/{precipitation,temperature}_v11.ubj を出力（seed=20260716、config/v11_earth.json の default_device=cuda）",
+    "evaluate_v11_continuous_oof.py は経度60°×6フォールド＋巡回境界バッファで降水・気温回帰を fold 毎に再学習（計12回fit）し outputs/v11_continuous_oof/earth_model_v11_continuous_oof.npz と summary.json を生成、--profile {deployed,conservative,shallow} と --target-mode {absolute,base_residual} で候補ディレクトリ名が変わり、--adopt-report で reports/earth_validation_v11.json の validation_scope に記入する",
+    "実行時間の実測値: outputs/v11_continuous_oof/summary.json の contract.elapsed_seconds = 100.81秒（device=cuda、6フォールド12fit）が唯一の記録された実行時間で、GPU なら全パイプラインが分オーダー、XGBoost 学習系は --device cpu だと大幅に遅くなる",
+    "記録された本番OOFは buffer_deg=15.0 だがスクリプトのデフォルトは --buffer-deg 24.0 なので、デフォルト再実行では summary.json の記録値（15分類56.54%・大区分73.66%・気温RMSE 2.51°C・降水RMSE 650mm）を再現できない",
+    "evaluate_v11_oof_blend.py は deep OOF（outputs/v11_continuous_oof）＋shallow OOF（outputs/v11_continuous_oof_candidate_shallow_absolute）＋base物理場（models/base_earth_physics.npz）を 11×11=121通り線形ブレンドし robust_score=0.4*detailed+0.2*broad+0.2*worst_fold_detailed+0.2*worst_fold_broad で選択、outputs/v11_oof_blend_sweep/best_robust_oof.npz を出力（分類のみでGPU不要、best_robust は shallow_weight=1.0/base_weight=0.9 で detailed 65.1%）",
+    "evaluate_v11_oof_classifier_sweep.py は best_robust_oof.npz 上で classify_koppen の dry_threshold_scale×desert_fraction×c_boundary_c×highland_min_m を 7×5×2×3=210通り掃引し outputs/v11_oof_classifier_sweep/summary.json のみ出力（npz は保存しない、CPU）",
+    "evaluate_v11_season_phase_fix.py は夏半年定義を北半球5–10月→4–9月/南半球11–4月→10–3月へ修正して earth_model_v11.npz を再分類し outputs/v11_earth_season_phase_fix/ へ出力、--adopt 指定時のみ公式 outputs/v11_earth/earth_model_v11.npz の K を上書きし reports/earth_validation_v11.json と outputs/earth_climate_v11.zip を再生成する（採用後の再実行は差分指標を保存済み値から引き継ぐ冪等設計）",
+    "build_shukkai_highres_geography.py は原典Illustrator抽出画像 tmp/pdfs/shukkai_terrain_only.png の6色パレット（海+五分高面、正確なRGB値）を最近傍で720×360（0.5°）格子化し、標高を0-200/200-500/500-1000/1000-2000/>2000mの帯へ shukkai_geography_1deg_inferred.npz の連続標高補間値でクランプして data/processed/shukkai_geography_05deg_ai.npz を生成（CPU、地域別補正なし、--width は --height の2倍必須）",
+    "render_v11_tilt_temperature_sweep.py はシミュレーションを行わず、outputs/v11_shukkai_tilt_temperature_sweep/ の summary.json と annual_{run_tag}.npz（気温8-11°C×傾斜10/15/19.505/23.44/30°=20走行、simulate_shukkai_v11_tilt_temperature_sweep.py が生成）を読み、修正前/修正版の全球・シャンテリャ図5枚のPNGと outputs/shukkai_tilt_temperature_sweep_v11.zip を生成する純レンダラ（CPU、run_tag/plot_map_matrix/plot_heatmaps を sweep スクリプトから import）",
+    "GPU依存はXGBoostのfit/predictを含む6本のみ: train_earth_v11.py・evaluate_v11_continuous_oof.py（--device cpu可）と 02_current_models/v11_shukkai/ の simulate_shukkai_v11{,_highres,_temperature_sweep,_tilt_temperature_sweep}.py（全て default=cuda で --device cpu可）。scripts/ 配下の残り8本は numpy/scipy/matplotlib のみでCPU完結",
+    "v10/v11 の物理場は simulate_earth_v09.py / simulate_earth_v10.py のソースを「# ---(区切りコメント)\\nearth_cfg=」で split した前半を exec(compile(...)) で名前空間実行して関数（currents, geometry_fields, simulate, temperature 等）を取り出す構造で、calibrate_temperature_v10.py・evaluate_shukkai_v10_ablation.py・train_earth_v11.py の load_v10_physics()・simulate_shukkai_v11.py の load_physics() が全て同じ手口に依存する",
+    "出界転用の惑星制約は全球平均気温8.0°C（recenter_temperature の単一オフセット）・陸域平均降水690mm（scale_land_precipitation の単一倍率）・地軸傾斜19.505°・monsoon_strength=2.8 のみで、地域別再学習は一切ない（config/v11_shukkai.json）",
+    "現在の公式ステータス（reports/HANDOFF_STATUS_2026-07-16.md）: 地球v11は全球校正で15分類89.46%/大区分94.08%・20/20ゲートPASSだが、連続パイプラインOOFが56.54%のため「再検証を要する暫定転用」に格下げ済み。0.5°デーレ監査は年平均17.45°C・年降水1182mm・温帯85.57%",
+    "evaluate_shukkai_v10_ablation.py はモジュールレベルで即実行される（main()関数なし）ため import するだけで45反復シミュレーション×3変種が走る"
+   ],
+   "files": [
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\bootstrap_processed_inputs.py",
+     "role": "フェーズ0: 同梱v06/v05 npzから1°地理入力2点とdata/manifest.jsonを生成"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\fetch_earth_validation_data.py",
+     "role": "フェーズ0: Beck Köppen–Geiger v2とETOPO 2022を取得し観測正解データ3点をdata/processed/へ生成"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\calibrate_temperature_v10.py",
+     "role": "v10気温較正: v09物理場をexecで抽出し最小二乗回帰→config/temperature_v10_calibration.json"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_earth_models.py",
+     "role": "地球評価の中核モジュール: v06-v10一括評価＋evaluate()/acceptance_gate()/plot_comparison()を全v11スクリプトへ提供"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_shukkai_v10_ablation.py",
+     "role": "v10出界転用アブレーション3変種→reports/shukkai_v10_ablation.{json,md}（import即実行に注意）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_v11_continuous_oof.py",
+     "role": "v11配備パイプラインの経度6分割バッファ付きOOF診断（GPU可、記録実行100.8秒）→outputs/v11_continuous_oof/"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_v11_oof_blend.py",
+     "role": "deep/shallow OOF＋base物理場の121通りブレンド探索→outputs/v11_oof_blend_sweep/best_robust_oof.npz"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_v11_oof_classifier_sweep.py",
+     "role": "ブレンド最良場上の分類器閾値210通り掃引→outputs/v11_oof_classifier_sweep/summary.json"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\evaluate_v11_season_phase_fix.py",
+     "role": "季節位相修正の評価と--adoptによる公式v11モデル上書き・earth_climate_v11.zip再作成"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\build_shukkai_highres_geography.py",
+     "role": "原典Illustrator画像→0.5°(720×360)出界地形格子 data/processed/shukkai_geography_05deg_ai.npz"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\scripts\\render_v11_tilt_temperature_sweep.py",
+     "role": "傾斜×気温スイープ結果の純レンダラ: PNG5枚とshukkai_tilt_temperature_sweep_v11.zipを生成（シミュレーションなし）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_earth\\train_earth_v11.py",
+     "role": "v11学習本体（scripts/外）: 128特徴XGBoost月別T/P回帰の学習・全格子予測・評価・zip化"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_shukkai\\simulate_shukkai_v11.py",
+     "role": "出界1°転用本体: load_physics/load_regressor/predict_scenarioを提供し3海底仮説を計算"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_shukkai\\simulate_shukkai_v11_highres.py",
+     "role": "0.5°決定論的ダウンスケール: 1°基礎場補間＋0.5°地形特徴再計算→climate_model_v11_05deg.npz"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\02_current_models\\v11_shukkai\\simulate_shukkai_v11_tilt_temperature_sweep.py",
+     "role": "気温4×傾斜5=20走行のスイープ計算本体（annual_*.npzとsummary.jsonを生成、renderスクリプトの上流）"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_earth.json",
+     "role": "v11学習設定: XGBoostハイパーパラメータ・default_device=cuda・seed 20260716・分類器閾値・128特徴契約"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\config\\v11_shukkai.json",
+     "role": "出界転用設定: 8°C/19.505°/690mm制約・3海底仮説・監査用地域楕円と期待プロファイル"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\src\\shukkai_climate\\emulator_v11.py",
+     "role": "v11共通ライブラリ: build_feature_cube（128特徴）・classify_koppen・recenter_temperature・scale_land_precipitation"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\reports\\HANDOFF_STATUS_2026-07-16.md",
+     "role": "最新ステータス: 全指標値・OOF格下げ判断・0.5°デーレ監査結果・主成果物一覧"
+    },
+    {
+     "path": "C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff\\outputs\\v11_continuous_oof\\summary.json",
+     "role": "記録された本番OOF実行の契約: buffer_deg=15.0・device=cuda・elapsed_seconds=100.81"
+    }
+   ],
+   "risks": [
+    "scripts/ だけではパイプラインは完結しない: v11学習本体 train_earth_v11.py と出界転用4本は 02_current_models/ 配下にあり、scripts/ の6本のv11系はすべてその成果物（earth_model_v11.npz、*.ubj、annual_*.npz）を前提とする下流工程",
+    "evaluate_v11_continuous_oof.py のデフォルト --buffer-deg は 24.0 だが、公式記録（outputs/v11_continuous_oof/summary.json と HANDOFF_STATUS）は buffer 15° で実行されたもの。デフォルトで再実行すると56.54%等の記録値と一致しない",
+    "evaluate_v11_season_phase_fix.py --adopt は公式 outputs/v11_earth/earth_model_v11.npz を np.savez_compressed でその場上書きする破壊的操作（バックアップなし）。すでに採用済みのため再実行時は already_adopted 分岐で差分指標が保存値から引き継がれる設計だが、素の再実行との区別に注意",
+    "evaluate_shukkai_v10_ablation.py は main() ガードがなくモジュールレベルで45反復×3変種のシミュレーションが即走る。import や誤実行に注意",
+    "v09/v10物理場の取り出しは『# ---区切り\\nearth_cfg=』という文字列でソースを split して exec する脆い構造。simulate_earth_v09/v10.py の該当行を編集するとv10較正・v11学習・出界転用が全て壊れる",
+    "89.46%（15分類）は全球校正フィット値であり汎化性能ではない。配備パイプラインの空間OOFは56.54%で、公式判断は『再検証を要する暫定転用』。転用結果を高信頼と誤解しないこと",
+    "GPU既定: XGBoost系6スクリプトは default device=cuda。CUDA無し環境では --device cpu を明示しないと失敗する（config/v11_earth.json の default_device も cuda）",
+    "実行時間の実測記録は continuous OOF の 100.8秒（cuda）のみ。他スクリプトの所要時間は記録されておらず、fetch はネットワーク（figshare 2ファイル＋OPeNDAP）律速、blend/classifier sweep は121/210回の全球分類でCPU数分〜数十分オーダーと推定される点は実測ではない",
+    "evaluate_earth_models.py を直接実行すると MODELS 辞書の5モデル全ての存在が前提（outputs/v07〜v10_earth）。v11評価スクリプト群は importlib で読み込むだけなので __main__ 部は走らない",
+    "build_shukkai_highres_geography.py のデフォルト入力 tmp/pdfs/shukkai_terrain_only.png と出力 shukkai_geography_05deg_ai.npz は本引き継ぎパックに存在するが、tmp/ は .gitignore 対象になりがちで再展開時に欠落しうる",
+    "models/base_earth_physics.npz（v11の基礎物理場）の生成スクリプトはこのパック内に存在せず、成果物としてのみ同梱されている。紛失すると v11 学習・OOF・ブレンドの全てが再実行不能",
+    "出界の月インデックスは0起点の抽象月（実カレンダーではない）。季節位相修正の『4–9月』はインデックス3–8を指し、render系の diagnostics キー（season_aligned）と対応する"
+   ]
+  },
+  {
+   "files": [
+    {
+     "path": "reports/CLAUDE_FABLE_REVIEW_V11.md",
+     "role": "「次段階」5項目の唯一の定義元（88-94行目）。NEXT_TASK.md(フェーズA-E)ではなくこちらが最新。"
+    },
+    {
+     "path": "reports/HANDOFF_STATUS_2026-07-16.md",
+     "role": "最新ステータスと全指標（全球校正89.46%、空間OOF56.54%、各RMSE等）の一次ソース。"
+    },
+    {
+     "path": "src/shukkai_climate/emulator_v11.py",
+     "role": "共通コア。build_feature_cube(128特徴, 269行)、classify_koppen(443行)、recenter_temperature(536行/一様オフセット)、scale_land_precipitation(546行)。"
+    },
+    {
+     "path": "02_current_models/v05_shukkai/simulate_climate_v05.py",
+     "role": "SST再構成器 currents()(128-159行, ±6.8℃clip, Earth/Shukkai共有)と deladua用 bathy_scenario()(199行)の定義元。項目1の中核。"
+    },
+    {
+     "path": "02_current_models/v10_earth/simulate_earth_v10.py",
+     "role": "v10物理namespaceの供給元(temperature_v10, simulate_core_v10)。v11のload_physics/load_v10_physicsがprefixをexecして利用。"
+    },
+    {
+     "path": "02_current_models/v11_earth/train_earth_v11.py",
+     "role": "配備学習パイプライン。現状は絶対値ターゲットの深さ8 XGBを全球格子で学習(99-123行)。項目2で再設計対象。"
+    },
+    {
+     "path": "02_current_models/v11_earth/models/base_earth_physics.npz",
+     "role": "決定論的『物理基礎場』(1°, Tm/Pm/Tann/P/K)。項目2の中心、項目5の温度源。既に生成済み。"
+    },
+    {
+     "path": "scripts/evaluate_v11_continuous_oof.py",
+     "role": "空間CV(longitude_fold_masks: 6fold・既定±24°バッファ, 38-58行)と base_residual ターゲットモード(103,150,186行)を既に実装。項目2の学習部品。"
+    },
+    {
+     "path": "scripts/evaluate_v11_oof_blend.py",
+     "role": "物理基礎場×深XGB×浅XGBの連続場ブレンドをOFFで選択(73-82行)。ただしfoldはバッファ無し単純60°分割(112-116行)。項目2の原型。"
+    },
+    {
+     "path": "02_current_models/v11_shukkai/simulate_shukkai_v11_highres.py",
+     "role": "0.5°ダウンスケール機構 make_highres_physics(81行)/resize_global(71行)。ただしShukkai専用。項目4の流用元。"
+    },
+    {
+     "path": "02_current_models/v11_shukkai/simulate_shukkai_v11_tilt_temperature_sweep.py",
+     "role": "気温×傾斜の感度行列ハーネス+plot_heatmaps(223行)。項目5のグリッド探索・作図を流用可。"
+    },
+    {
+     "path": "scripts/build_shukkai_highres_geography.py",
+     "role": "0.5°(720×360)地形ビルダ。ETOPO相当の高解像度地形→標高区分の変換テンプレ。項目4のEarth版の雛形。"
+    },
+    {
+     "path": "scripts/fetch_earth_validation_data.py",
+     "role": "ETOPO2022(60秒源→1°)とBeck Köppen/月別T-Pの取得。解像度が1°にハードコード(79-102行)。項目4で0.5°対応の追加が必要。"
+    },
+    {
+     "path": "data/processed/",
+     "role": "検証データ格納先。Earth系は全て1°(earth_geography_1deg, etopo2022_surface_1deg, koppen_*_1deg)。0.5°は shukkai_geography_05deg_ai.npz のみ(出界)。"
+    }
+   ],
+   "key_facts": [
+    "「次段階」5項目は 00_read_me/NEXT_TASK.md ではなく reports/CLAUDE_FABLE_REVIEW_V11.md の末尾88-94行に定義されている(NEXT_TASKのフェーズA-Eは旧世代の課題)。",
+    "現行v11の到達点: 全球校正で15分類89.46%/大区分94.08%/年気温RMSE0.307℃/年降水RMSE40.48mm/月降水RMSE9.22mm/位相中央値0.076月・P90 0.261月・20/20ゲート通過(HANDOFF_STATUS)。",
+    "一方で配備連続パイプラインの空間OOFは15分類56.54%・大区分73.66%・年気温RMSE2.51℃・年降水RMSE650mm。別の直接分類器OOF70.08%とは区別されており、転用は『再検証を要する暫定転用』へ格下げ済み。",
+    "【項目1】SST再構成器の実体は simulate_climate_v05.py:128 の currents(land,ocean)(basin-current骨格, sst を±6.8℃にclip, コメントで『Earth/Shukkai共有』と明記)。Shukkai固有の海底改変は bathy_scenario()(199行, shallow_shelf/rift_trench/deep_strait)。",
+    "【項目1】Earth v11は train_earth_v11.py:74 で既に _,_,sst = physics['currents'](land,~land) を使ってSSTを生成済み。つまり再構成器はEarthで既に動く。閉ループ試験用の専用スクリプトは未作成で、比較の受け皿は evaluate_earth_models.py:evaluate() を流用可能。",
+    "【項目1データ】観測SSTの真値ファイルが data/processed に無い(ETOPO標高・Köppen・月別T/Pのみ)。currents-SST駆動の出力を観測Köppen/T-Pへ突き合わせる閉ループは即実行可だが、SST自体の真値照合には HadISST/ERSST 等の外部取得が必要。",
+    "【項目2】物理基礎場は 02_current_models/v11_earth/models/base_earth_physics.npz に1°で保存済み(Tm/Pm/Tann/P/K, 180×360)。項目2の『中心』となる場は既に存在する。",
+    "【項目2】空間CV学習の部品は揃う: evaluate_v11_continuous_oof.py が longitude_fold_masks(6fold・既定±24°バッファ)と --target-mode base_residual(基礎場残差学習)を実装済み。評価表では『物理基礎場100%』が64.88%/79.47%、『基礎場90%+ML10%』が65.15%/79.34%と最良。",
+    "【項目2】未実装は配備側の再設計: train_earth_v11.py は今も絶対値ターゲットの深さ8 XGBを全球格子で学習しており、基礎場中心+空間CV選択の補正器へは差し替えられていない。素朴なbase_residualは査読で『降水・大分類が悪化』と否定済みのため、base優位+軽量ML(≈10%)の設計が要点。",
+    "【項目3】Earth特徴空間距離による適用域・信頼度レイヤは既存コードが皆無。ただし build_feature_cube(emulator_v11.py:269)がEarthとShukkaiで同一の128特徴を生成するため、距離計算の入力は両者で生成可能。",
+    "【項目3】新規に、Earth学習特徴の分布(平均/共分散→Mahalanobis 等 or kNN)と各セル距離→信頼度スコアの算出・1°/0.5°出力を丸ごと書く必要がある。0.5°側はEarthの0.5°特徴が必要で項目4に依存。",
+    "【項目4】0.5°ダウンスケール機構(make_highres_physics=81行, resize_global=71行, 720×360)は simulate_shukkai_v11_highres.py に存在するがShukkai専用。1°循環基礎場を補間し0.5°地形特徴のみ再計算する決定論ダウンスケール。",
+    "【項目4データ欠落】Earthの0.5°地形(earth_geography_05deg.npz)も0.5°観測Köppenラスタも存在しない(grepでEarth×0.5°の資産ゼロ)。ETOPO2022は60秒源がTHREDDS DAPで入手可・Beck Köppenは細解像度あり、いずれも fetch_earth_validation_data.py への解像度追加で取得可能。",
+    "【項目4】1°集約冪等性・山脈断面・人工バンディングの検査ロジックは既存highresスクリプトに無く新規実装。地形ビルダは build_shukkai_highres_geography.py が雛形になる。",
+    "【項目5】感度行列のハーネスは simulate_shukkai_v11_tilt_temperature_sweep.py(気温×傾斜グリッド, plot_heatmaps=223行)と temperature_sweep(2/5/8/11/14℃)が流用可能。regional_stats等も再利用できる。",
+    "【項目5】現行掃引は recenter_temperature(emulator_v11.py:536, スカラー一様オフセット)+scale_land_precipitation(690mm固定)で、査読が問題視する『ΔT一様オフセット×P固定』そのもの。項目5は(a)緯度依存のΔT増幅関数を新設し(b)全球P固定690mmを解放してP応答を許す改造が必須。",
+    "出界0.5°監査(中央リフト海溝)のデーレ中核は年17.45℃・年降水1182mm・温帯合計85.57%(HANDOFF_STATUS)。回帰テストは44件全PASS。Earth特徴数は128でconfig/v11_earth.jsonのfeature_contract.countと一致。",
+    "XGBハイパラ(config/v11_earth.json): 降水 n_estimators1100/max_depth8/tweedie(power1.35)、気温 n_estimators900/max_depth8/squarederror、random_seed20260716、default_device cuda。"
+   ],
+   "risks": [
+    "『次段階』の指示元を取り違えやすい。NEXT_TASK.md(フェーズA-E)は古い課題で、実際の5項目は reports/CLAUDE_FABLE_REVIEW_V11.md 末尾にしかない。",
+    "項目1を『Earthで動かす部分の未実装』と誤読しやすいが、currents()はEarthで既に稼働中。真に欠けているのは(a)閉ループ試験スクリプトと(b)SST真値の観測データ(リポジトリに無い)。",
+    "項目2で base_residual を素朴に採用すると悪化する(査読済み)。基礎場を主にして軽量MLで補正する設計意図を外さないこと。deployed訓練の差し替えが本丸で、診断スイープは済んでいる。",
+    "evaluate_v11_oof_blend.py のfoldはバッファ無し単純60°分割(112-116行)であり、continuous_oofのバッファ付きOOFとは別物。転用汎化の主張にはバッファ付きを使う必要がある。",
+    "0.5°関連の資産(make_highres_physics・shukkai_geography_05deg_ai.npz)は全てShukkai専用。Earthの0.5°地形も0.5°観測Köppenも未整備で、項目3(0.5°信頼度)と項目4は外部データ取得(ETOPO60秒源・Beck細解像度)を前提に見積もる必要がある。",
+    "項目5で既存の温度掃引スクリプトをそのまま流用すると『一様オフセット+P固定690mm』の限界を再現するだけになる。緯度増幅ΔTと全球P応答の解放という2点の作り替えが本質。",
+    "physics名前空間は simulate_earth_v10.py/simulate_climate_v05.py のソースを文字列splitしてexecする方式(load_physics)。関数を移設・改名するとv11の転用・掃引が一斉に壊れるため、SST/風/地形関数の改修は影響範囲が広い。",
+    "currents()のSSTは ±6.8℃clip やEarth向け係数が埋め込まれた決定論モデルで、観測SSTの物理的真値ではない。閉ループ試験はこの近似の妥当性検証であり、良好な一致を過大評価しないこと。"
+   ]
+  },
+  {
+   "files": [
+    {
+     "path": "src/shukkai_climate/emulator_v11.py",
+     "role": "中核。128特徴量生成(build_feature_cube 269-440行)、Köppen風15分類器(classify_koppen 443-533行)、38基礎特徴の_base_feature_stack(163-266行)、風経路フェッチ(wind_path_fetch/average)、温度再センタリング/降水スケーリング。物理関数は外部から physics 経由で注入(_physics_value)。"
+    },
+    {
+     "path": "src/shukkai_climate/evaluation.py",
+     "role": "評価層。MODEL_CODES(15分類)/BROAD_CODES(A-H)定義、混同行列・精度・境界距離(km)・降水季節性(第一調和位相/振幅)・領域マスク(GeoJSON)・分布統計。学習には非関与、査読・検証専用。"
+    },
+    {
+     "path": "src/shukkai_climate/runtime.py",
+     "role": "共通ユーティリティのみ。load_config(JSON読込)と japanese_font_properties(OS絶対パス非依存のCJKフォント選択)。物理は一切なし。"
+    },
+    {
+     "path": "src/shukkai_climate/__init__.py",
+     "role": "パッケージ宣言のみ。__version__='0.1.0'。実装コードなし。"
+    },
+    {
+     "path": "02_current_models/v11_earth/train_earth_v11.py",
+     "role": "Earthエミュレータ学習パス。base_earth_physics.npz + currents()由来SSTで128特徴を作り、観測netCDF(koppen_climate_1991_2020_1deg.nc)へXGBoost(降水=tweedie/1100本/深さ8、気温=squarederror/900本/深さ8)を学習し .ubj 保存。SST取得は74行 physics['currents'](land,~land)。"
+    },
+    {
+     "path": "02_current_models/v11_shukkai/simulate_shukkai_v11.py",
+     "role": "出界への転用(適用)パス。学習済 .ubj を固定ロード、simulate_core_v10で決定論基礎場を計算、128特徴→予測→降水690mm/気温8℃の単一補正→classify_koppen→lore整合監査。SST取得は189行 physics['bathy_scenario'](base_map,ocean,scenario)。"
+    },
+    {
+     "path": "02_current_models/v10_earth/simulate_earth_v10.py",
+     "role": "物理エンジンの一部。v05のprefixをexecで取り込み(14-18行)、temperature_v10(校正係数版)・simulate_core_v10(月次T/P決定論ソルバ)・upwind_fetch(上書き)等を定義。v11はこのファイルのprefixをexecしてphysics名前空間を得る。"
+    },
+    {
+     "path": "02_current_models/v05_shukkai/simulate_climate_v05.py",
+     "role": "物理プリミティブの本体。currents(128-159行:EarthのSST再構成、±6.8にクリップ)、bathy_scenario(199-217行:出界のSST再構成、cold重畳・再クリップなし)、geometry_fields/wind_field/wrap_gauss/shukkai_geography/mask_stats/moisture_regime/simulate(月次水分移流ソルバ)。"
+    },
+    {
+     "path": "config/v11_earth.json",
+     "role": "Earth学習設定。feature_contract.count=128、除外(経度/地域名/観測クラス/点ID)、XGBoostハイパー、seed=20260716、base_physics/model_dir等のパス、状態=provisional_transfer_revalidation_required。"
+    },
+    {
+     "path": "config/v11_shukkai.json",
+     "role": "出界転用設定。global_mean_c=8.0、axial_tilt_deg=19.505、target_land_precip_mm=690、bathymetry_scenarios(shallow_shelf/rift_trench/deep_strait)、期待lore閾値、provenance(v0.3 SST欠落→currents復元)。"
+    },
+    {
+     "path": "reports/CLAUDE_FABLE_REVIEW_V11.md",
+     "role": "Fable5査読報告。22行目でSST生成器のEarth→出界不一致を『コード上の懸念を確認、閉ループ試験は未実施、次段階の最優先』と明記。次段階1に『出界と同じSST再構成器をEarthへ適用する閉ループ試験』。配備OOF=56.54%(詳細)等も記載。"
+    }
+   ],
+   "key_facts": [
+    "src/shukkai_climate/ の実体は4ファイル(合計835行)で、emulator_v11.py(556行)・evaluation.py(243行)・runtime.py(32行)・__init__.py(4行)。物理エンジンはこのパッケージに無く、physics 引数として外部注入される。",
+    "物理関数(currents, bathy_scenario, geometry_fields, wind_field, wrap_gauss, simulate_core_v10, shukkai_geography, mask_stats 等)は 02_current_models/v05_shukkai/simulate_climate_v05.py で定義。v10_earth が v05 のprefixをexecで取り込み(14-18行)、v11の train/simulate は v10_earth の '# earth_cfg=' 手前までを exec して physics名前空間を得る(train_earth_v11.py 27-33行、simulate_shukkai_v11.py 30-36行)。",
+    "emulator_v11.py の _physics_value(59-60行) は physics が Mapping でも属性オブジェクトでも動くよう getattr/添字を切替え、physics['geometry_fields'] 等を呼ぶ疎結合設計。",
+    "128特徴量は build_feature_cube(emulator_v11.py 269-440行)で生成。内訳は基礎38(BASE_FEATURE_NAMES/_base_feature_stack 163-266行)+ 追加90。追加90 = 月次水文8(log_base_monthly_precipitation, long/short/warm_wind_fetch, land_recycling, upstream_uplift, local_upslope, local_downslope)+ 地形形態16(スケール3/6/12/24°×4量)+ 方向64(距離2/4/8/16°×N/S/W/E×4量)+ 月位相2(month_sine/cosine)。",
+    "特徴は意図的に地域非依存で、絶対経度・地域名・観測クラス・観測点IDを含まない(config/v11_earth.json feature_contract、test_v11_emulator_and_shukkai_audit.py が len==128 と forbidden語不在を検証)。形状不一致時は AssertionError('v11 base feature ordering changed' 等)で停止。",
+    "決定論的気候基礎場は simulate_core_v10(v10_earth 102-130行)が担い、v05 simulate() の solver globals の temperature を temperature_v10 に差替えて月次T/Pを計算。降水は q(水蒸気)の上流移流を niter=40-45反復し、蒸発・地形上昇・収束・亜熱帯沈降・海岸乾燥を係数化。月次総量が年値に閉じることを assert で保証(128行)。",
+    "temperature_v10(v10_earth 32-64行)は|lat|,|lat|²,標高,大陸度,陸マスクの線形物理予測子に TEMP_CAL の校正係数とsst項を加え、面積加重で global_mean に再センタリング。月次振幅は amplitude係数×tilt/基準傾斜で決定。",
+    "XGBoost学習(train_earth_v11.py)は 128特徴を (12×H×W,128) 行列化し、cos(lat)面積重みで陸かつ有限セルに fit。降水=reg:tweedie(variance_power1.35, 1100本, lr0.035, 深さ8)、気温=reg:squarederror(900本, lr0.04, 深さ8)、共通で min_child_weight7, subsample0.92, reg_lambda14, seed20260716。予測降水は clip(0,2500)。",
+    "出界適用(simulate_shukkai_v11.py predict_scenario 46-111行)は学習済 .ubj を固定ロードし再学習しない。陸のみ予測→降水は scale_land_precipitation で陸平均690mmへ単一倍率、気温は決定論的な海洋値を保持したまま陸を置換し recenter_temperature で全球平均8℃へ単一オフセット。feature_names != expected_features なら AssertionError で停止(211-212行)。",
+    "Köppen風15分類 classify_koppen(emulator_v11.py 443-533行)は MODEL_CODES=[RF,MO,SV,HD,CD,HS,CS,MS,MW,SW,TC,BC,TU,IC,AL] へ決定論的閾値カスケードで割当。極(最暖<0℃→IC, <10℃→TU)、高山(標高≥2800m→AL)、乾燥閾(Köppen 20*Tann+季節加算0/140/280、dry_threshold_scale=0.94, desert_fraction=0.54)、熱帯(最寒≥18℃)、地中海MS、温帯MW/SW、亜寒帯TC/BC。EarthにもShukkaiにも同一規則を適用。",
+    "SST非対称の核心1(取得関数が別物): Earthは train_earth_v11.py 74行 `_,_,sst = physics['currents'](land,~land)` で currents()(v05 128-159行)の第3戻り値=海流由来SST偏差を使用。出界は simulate_shukkai_v11.py 189行 `sst,sea,depth,cold,distance = physics['bathy_scenario'](base_map,ocean,scenario)` で bathy_scenario()(v05 199-217行)の第1戻り値を使用。返り値数も3と5で異なる別関数。",
+    "SST非対称の核心2(値域): currents は最終行で np.clip(sst,-6.8,6.8)*ocean と±6.8℃にクリップ。bathy_scenario は base_sst(=currents復元値)に Deladua縁海の cold(shallow_shelf -1.25/ rift_trench -4.4/ deep_strait -5.1)を重畳し `sst=base_sst+cold`(216行)で再クリップしない。deep_strait では約-11.9℃まで低下し、Earth学習分布[-6.8,6.8]を大きく外れる。",
+    "SST非対称の帰結(OODになる特徴): sstは cold_coast=max(-nearest_sst,0)/6*exp(-dist/7)(emulator 216行)、warm_coast(217行)、ocean_temperature=27-0.42|lat|+sst と warm_source=clip((ocean_temperature+5)/32,0.05,1.15)(351-352行)、warm_wind_fetch に流入。Earthの cold_coast上限≈1.13に対し出界は≈1.98に達し、しかもそれがウィル沿岸・デラドゥア狭海という監査(will_dry/deladua_coast_dry)の要地で起きる。",
+    "出界の base_sst 自体も currents() のフォールバック復元値: shukkai_geography(v05 105-123行)は archived sst_anom が無ければ warnings付きで currents(land,ocean)[2] を使い(config provenance『Original v0.3 SST input remains absent』が該当)、その上に bathy_scenario の cold を足す。つまり非対称の本質は『同じ海流場に、Earth学習では一度も見ていない未クリップの海底寒冷重畳を出界だけ加算する』点。",
+    "物理基礎場側は sst を [-7,7] にクリップして使う(v05 simulate 蒸発300行 np.exp(.065*clip(sst,0,7))*np.exp(.16*clip(sst,-7,0))、安定度318行 exp(-.30*max(-sst,0)))が、MLの特徴キューブは sst を一切クリップしないため、不一致はML特徴空間で顕在化する。",
+    "Fable査読(reports/CLAUDE_FABLE_REVIEW_V11.md)は22行目で『SST生成器のEarth→出界不一致=コード上の懸念を確認、閉ループ試験は未実施、次段階の最優先』と明記し、次段階1に『出界と同じSST再構成器(bathy_scenario)をEarthへ適用する閉ループ試験』を挙げる。閉ループ検証は現時点で未実施。",
+    "モデルの現状評価: 全球校正(再代入)89.46%(大分類94.08%、20/20ゲート通過)だが、配備連続T/Pパイプラインの経度60°×6fold+境界±15°除外OOFは詳細56.54%/大分類73.66%(深さ4で59.30%、物理基礎場100%で64.88%)。config/v11_earth.json の状態は provisional_transfer_revalidation_required。",
+    "出界のlore監査(consistency_audit, simulate_shukkai_v11.py 127-160行)はモデル合否ゲートではなく地形対設定の整合チェックで、閾値は config の expected_profiles(will_min_arid_pct=50 等、global_max_arid_pct=23.9)。3海底シナリオ(shallow_shelf/rift_trench/deep_strait)を並列に保持し、齟齬は『terrain-versus-lore finding』として地域補正しない方針。"
+   ],
+   "risks": [
+    "src/shukkai_climate/ だけを読むと物理(SST再構成・風・基礎場)が全く見えない。currents/bathy_scenario/wind_field 等の実体は 02_current_models/v05_shukkai/simulate_climate_v05.py にあり、v10→v05 の二段 exec で physics名前空間として注入される点を見落とすと『物理が無いコード』と誤解する。",
+    "SST非対称は『Earthにクリップ有り/出界にクリップ無し』だけの話ではない。取得関数が currents()(3戻り値)と bathy_scenario()(5戻り値)で別物であり、出界のみ海底寒冷重畳(最大-5.1℃)を加える構造的差。単純な値域補正では埋まらない。",
+    "出界の base_sst は『別ソースのsst_anom』ではなく、v0.3データ欠落による currents() フォールバック復元値である(config provenance が根拠)。『EarthとShukkaiで全く別のSSTモデル』と短絡すると誤り。共通の海流場に出界だけ寒冷重畳を足すのが正確な非対称。",
+    "SSTのクリップは物理基礎場(v05 simulate)では[-7,7]で効くが、MLの128特徴キューブ(emulator_v11.py)では効かない。『どこでクリップされるか』を混同すると、非対称がML特徴空間で顕在化するという要点を外す。",
+    "Earth基礎場は base_earth_physics.npz(事前計算・凍結)を読むのに対し、出界は simulate_core_v10 を都度実行する。基礎場の生成法(simulate_core_v10)は同一なので『基礎場も非対称』と拡大解釈しないこと。非対称はSST入力に限定される。",
+    "全球校正89.46%は再代入(calibration fit)スコアであり汎化性能ではない。配備パイプラインの空間OOFは56.54%(詳細)まで落ちる。査読前の古い文書(90.02%、17/17、デーレMS37.5%等)は誤りとして修正済みなので古い数値を引用しない。",
+    "classify_koppen(emulator_v11.py)と classify_v10(v10_earth)は別実装で閾値がほぼ同じだが完全一致ではない(例:MS判定の夏窓定義、tropical_monthly分岐)。v11エミュレータ経路で使うのは emulator_v11.classify_koppen の方。",
+    "128の内訳を数える際、方向特徴は距離4×方向4×量4=64、形態は スケール4×量4=16 と多く、ここを取り違えると合計が合わない。基礎38+追加90=128で、追加90のうち82が形態+方向(16+64+2)である。",
+    "consistency_audit の各checkはモデル採用可否ではなく『設定lore と地形の整合』を示す監査値。テストも acceptance/passed/decision キーが無いことを検証しており、これを性能ゲートと誤読しない。",
+    "SST閉ループ検証(出界のbathy_scenario再構成器をEarthへ適用してEarth精度が保てるか)は未実施で、Fable査読が次段階の最優先に指定している。現行の出界出力は『再検証を要する暫定仮説』であり確定成果物ではない。"
+   ]
+  },
+  {
+   "gaps": [
+    "【最重要・全要約が見落とし】公式OOF記録に feature_names_match_deployed: false が刻まれている(outputs/v11_continuous_oof/summary.json および reports/earth_validation_v11.json の continuous_pipeline_spatial_oof.contract)。原因を実コードで特定: scripts/evaluate_v11_continuous_oof.py 346-348行が build_feature_cube の戻り値(タプル)と feature_names.json(json.loadのリスト)を == 比較しており、Pythonではタプル==リストは常にFalseになる記録バグ。実際の特徴名は一致することを検証済み(BASE_FEATURE_NAMES 38個+extra 90個の構成・順序が 02_current_models/v11_earth/models/feature_names.json と完全一致、simulate_shukkai_v11.py 174行は tuple() 変換して比較するためShukkai転用のassertは正しく通る)。この記録を放置すると『配備と同一パイプラインのOOF』という56.54%の根拠自体が疑わしく見えるため、引き継ぎ時に修正または注記が必須",
+    "配備連続パイプラインOOF(15分類56.54%)を固定・保護するテストが存在しない。tests/test_v11_emulator_and_shukkai_audit.py 26-29行がアサートするのは旧・直接分類器診断 spatial_oof_diagnostic(70.08%)の >=0.70 のみで、continuous_pipeline_spatial_oof はどのテストも参照しない。evaluate_v11_continuous_oof.py --adopt-report をデフォルト引数(buffer 24°、公式記録は15°)で再実行すると reports/earth_validation_v11.json の最重要記録が黙って上書きされ、検出手段がない",
+    "実行環境の凍結記録が皆無: pyproject.toml は下限指定のみ(python>=3.11, numpy>=1.26, xgboost>=3.3等)で、ロックファイル・pip freeze・実使用バージョンの記録・.venv がパック内に無い(README.md はvenv作成を指示するが未同梱)。実機確認ではグローバル Python 3.12.0 + numpy 2.1.2 + xgboost 3.3.0 で動作。またXGBoost GPU学習(device=cuda, seed=20260716)の決定論性は未検証・未記録で、.ubjモデルのバイト同一再現は保証されない。CUDA/ドライバ版もどのレポートにも記録なし",
+    "climate_model_v03.npz の不在を全文検索で確定(言及は README.md 49-53行・reports/HANDOFF_STATUS_2026-07-16.md 67行・config/v05_shukkai.json の3ファイルのみで実体なし)。v0.5の正式SST入力は復元不能であり、出界SSTは currents() フォールバック復元+bathy_scenario寒冷重畳という各要約の前提は正しい。SST観測真値(HadISST等)も data/processed に無く、閉ループ試験のSST真値照合には外部取得が必要という nextstep 要約の指摘も現物と整合",
+    "outputs/v11_shukkai/summary.json の生成は2026-07-16 21:58だが、生成元 02_current_models/v11_shukkai/simulate_shukkai_v11.py の最終更新は2026-07-17 00:59(生成後にコード改変)。HANDOFF_STATUSの『1°解像度対応変更後も変更前の出界v0.11数値と完全一致』という主張は、変更前成果物が保存されておらずファイルもgit未追跡で履歴が無いため、第三者が検証できない。現行コードでの再実行照合が引き継ぎ後の必須確認事項",
+    "02_current_models/v11_earth/models/base_earth_physics.npz(2026-07-16 16:58生成)を生成するスクリプトがパック内に存在しないことを全文検索で確認(参照コードはあるが生成コード無し)。紛失するとv11学習・OOF・ブレンドが全て再実行不能というscripts要約のリスク指摘は正しい。outputs/配下の _precip_* 等の実験ディレクトリが生成過程の痕跡と推定されるが、由来の文書化が無い",
+    "git構成による引き継ぎ喪失リスク: HEAD は ca20be1(v10棄却)で、v11一式は9 modified + 23 untracked = 32エントリ未コミット(実測で state要約の32と一致)。さらに .gitignore が outputs/* と data/raw/* を除外し、.gitattributes が *.npz/*.png/*.zip をgit LFS指定。つまりgit経由の引き継ぎでは(コミットしても)公式成果物の大半が運べず、LFS未設定のcloneではv05/v06のnpzもポインタ化する。ディレクトリの物理コピーが唯一の完全な引き継ぎ経路であることをどの要約も明言していない",
+    "reports/v11_artifact_manifest.tsv による完全性検証は全件失敗する状態(下記contradictions参照)だが、代わりとなる最新マニフェストが存在しない。引き継ぎ直後に現物から再生成すべき"
+   ],
+   "contradictions": [
+    "v11_artifact_manifest.tsv の不一致範囲: state要約は earth_validation_v11.json(46,404→88,986バイト)のみが古いと記載するが、実測では全6エントリがサイズ不一致(earth_climate_v11.zip 15533488→15536865、shukkai_climate_v11.zip 26139372→26136075、shukkai_climate_v11_highres.zip 32440792→32424055、v11_shukkai_highres/summary.json 6013→6006、climate_model_v11_05deg.npz 16891080→16890589)。原因はマニフェスト生成(7/16 19:31)後の季節位相修正採用(7/17 00:34)による全成果物再生成。SHA256照合は6件全て失敗する",
+    "docs要約の『README.mdの方が現況を反映している』は部分的に誤り: README.md 40行目は今も『地球 v0.11（17ゲート全件通過）の採用生成物』と記載しており、現況(20/20ゲート+『再検証を要する暫定転用』への格下げ)を反映していない。現況の正はreports/HANDOFF_STATUS_2026-07-16.md と config/v11_earth.json の decision.status のみ。README.mdで最新なのは『既知の再現性制約』節だけ",
+    "ブレンド65.15%の帰属が要約間で食い違う: nextstep要約『基礎場90%+ML10%が65.15%と最良』は outputs/v11_oof_blend_sweep/summary.json の best_detailed(shallow_weight=0.2, base_physics_weight=0.9, detailed 65.1505%)に対応し、scripts要約『best_robust は shallow_weight=1.0/base_weight=0.9 で detailed 65.1%』は別candidate(65.1409%)。数値はほぼ同じだがML成分の構成(deep+shallow混合 vs shallow単独)が異なり、項目2の補正器再設計で再現すべき重みがどちらか曖昧なまま",
+    "tests要約のテスト帰属誤り: 『test_v11_continuous_oof.py が earth_validation_v11.json 側で spatial_oof_diagnostic.status==diagnostic_only... かつOOF精度>=0.70を固定』とあるが、実際に該当アサートを持つのは tests/test_v11_emulator_and_shukkai_audit.py 22-30行。tests/test_v11_continuous_oof.py はfoldマスク・日付変更線ラップ・正則化プロファイルの3件のみでレポートJSONを一切読まない。しかも >=0.70 の対象は直接分類器診断(70.08%)であって配備OOF(56.54%)ではないため、このテストを『OOF品質ゲート』と誤読すると危険",
+    "scripts要約『tmp/ は .gitignore 対象になりがちで再展開時に欠落しうる』は現物と不一致: .gitignore に tmp/ は含まれず(除外は outputs/*, data/raw/*, __pycache__等のみ)、tmp/ は単に未追跡。ただし .gitattributes の *.png LFS指定により、コミットしてもLFS無しクローンでは実体が欠落するので『git経由で欠落しうる』という結論自体は別経路で成立する",
+    "テスト総数・内訳は要約通り44件(8+6+3+3+1+2+3+3+15)で相互矛盾なし、かつ2026-07-17に実機で `python -X utf8 -m pytest tests -q` を実行し44件全パスを再確認済み。数値面では docs/core/scripts/tests/state/nextstep の主要指標(89.46%/94.08%/56.54%/73.66%/70.08%/0.307°C/40.48mm/9.22mm/0.076月/20チェック実装/buffer15° vs 既定24°/elapsed 100.81秒/RTX相当GPU前提)を一次ソースで照合し、上記以外の実質的な数値矛盾は検出されなかった"
+   ],
+   "env_notes": [
+    "再現性の実機検証(2026-07-17): プロジェクトルート C:\\Users\\asteain-ninia\\Documents\\Codex\\2026-07-16\\files-mentioned-by-the-user-codex\\work\\imported_handoff\\Shukkai_Climate_Codex_Handoff で `python -X utf8 -m pytest tests -q` を実行し44件全パス。使用環境はグローバル Python 3.12.0 (C:\\Users\\asteain-ninia\\AppData\\Local\\Programs\\Python\\Python312) + numpy 2.1.2 + xgboost 3.3.0 + scipy/matplotlib/netCDF4/Pillow。pyproject.toml の要求(>=3.11, xgboost>=3.3)を満たす。.venv はパックに無く、実際のv11生成もこのグローバル環境で行われた可能性が高い(summary.json がCRLF改行=Windows生成の傍証)",
+    "GPU: この機体に NVIDIA GeForce RTX 4080 (16GB, driver 610.47) が実在し、config/v11_earth.json の default_device=cuda および公式OOF記録(device=cuda, elapsed_seconds=100.81)と整合。XGBoost系6スクリプト(train_earth_v11.py, evaluate_v11_continuous_oof.py, simulate_shukkai_v11系4本)はcuda既定のため、GPU無し環境への引き継ぎでは全て --device cpu 明示が必要",
+    "公式OOFの再現条件: outputs/v11_continuous_oof/summary.json の contract は buffer_deg=15.0 / fold_count=6 / profile=deployed / target_mode=absolute / device=cuda。scripts/evaluate_v11_continuous_oof.py の既定 --buffer-deg は24.0(100行目、且つ108行目の制約で30未満必須)なので、`--buffer-deg 15` を明示しないと記録値56.54%/73.66%は再現できない",
+    "文字コード: プロジェクト自身のI/Oは読み書きとも encoding='utf-8' を明示しており(runtime.py, 各スクリプト, テスト全て確認済み)、日本語Windows(cp932既定)でも安全。ただし引き継ぎ側が summary.json 等を自作スクリプトで読む場合は encoding='utf-8' 必須(未指定open()でUnicodeDecodeErrorを実際に確認)。python -X utf8 での実行が無難",
+    "データ完備性: data/raw に figshare 2アーカイブ+koppen_geiger_tif_v2.zip を同梱、data/processed に7ファイル完備、tmp/pdfs/shukkai_terrain_only.png 等の原典抽出画像6枚も存在 → fetch_earth_validation_data.py のネットワーク再取得なしで全パイプライン再実行可能。ただし data/raw/* と outputs/* は .gitignore 対象なのでgit経由では失われる",
+    "危険な実行特性の確認: scripts/evaluate_shukkai_v10_ablation.py は main() ガード無しのモジュールレベル実行(importだけで45反復×3変種が走る)を実コードで確認。evaluate_v11_season_phase_fix.py --adopt は公式npzをバックアップ無しで上書き。physics注入は simulate_climate_v05.py→simulate_earth_v10.py の文字列split('# ---(75個)\\nearth_cfg=' および '# ---\\n# 1) Earth benchmark.')+exec 方式で、区切りコメント編集で4系統が連鎖崩壊する構造も確認",
+    "モデル形式: XGBoostは .ubj (precipitation_v11.ubj 16,407,825B / temperature_v11.ubj 11,261,764B、XGBRegressor().load_model()必須)、物理基礎場は base_earth_physics.npz (2,208,112B)。xgboost 3.3.0で保存された.ubjなので、引き継ぎ先のxgboostは3.3系以上を推奨(下位版でのload互換は未検証)"
+   ]
+  }
+ ]
+}
