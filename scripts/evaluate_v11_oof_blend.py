@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import sys
@@ -30,16 +31,38 @@ def load_json(path: Path) -> dict[str, object]:
 
 
 def main() -> None:
-    evaluator = load_module(ROOT / "scripts" / "evaluate_earth_models.py", "v11_oof_blend_evaluator")
-    config = load_json(ROOT / "config" / "v11_earth.json")
-    deep_path = ROOT / "outputs" / "v11_continuous_oof" / "earth_model_v11_continuous_oof.npz"
-    shallow_path = (
-        ROOT
+    parser = argparse.ArgumentParser(
+        description="Blend deep OOF + shallow OOF + base fields and sweep weights on buffered Earth OOF"
+    )
+    parser.add_argument(
+        "--deep",
+        type=Path,
+        default=ROOT / "outputs" / "v11_continuous_oof" / "earth_model_v11_continuous_oof.npz",
+    )
+    parser.add_argument(
+        "--shallow",
+        type=Path,
+        default=ROOT
         / "outputs"
         / "v11_continuous_oof_candidate_shallow_absolute"
-        / "earth_model_v11_continuous_oof.npz"
+        / "earth_model_v11_continuous_oof.npz",
     )
-    base_path = ROOT / "02_current_models" / "v11_earth" / "models" / "base_earth_physics.npz"
+    parser.add_argument(
+        "--base",
+        type=Path,
+        default=ROOT / "02_current_models" / "v11_earth" / "models" / "base_earth_physics.npz",
+    )
+    parser.add_argument(
+        "--output-name",
+        default="v11_oof_blend_sweep",
+        help="outputs/ 直下の出力ディレクトリ名（既定は従来と同じ）",
+    )
+    args = parser.parse_args()
+    evaluator = load_module(ROOT / "scripts" / "evaluate_earth_models.py", "v11_oof_blend_evaluator")
+    config = load_json(ROOT / "config" / "v11_earth.json")
+    deep_path = args.deep
+    shallow_path = args.shallow
+    base_path = args.base
     with np.load(deep_path) as source:
         deep = {key: np.asarray(source[key]) for key in source.files}
     with np.load(shallow_path) as source:
@@ -201,7 +224,7 @@ def main() -> None:
         dry_threshold_scale=float(classifier["dry_threshold_scale"]),
         desert_fraction=float(classifier["desert_fraction"]),
     )
-    output_dir = ROOT / "outputs" / "v11_oof_blend_sweep"
+    output_dir = ROOT / "outputs" / args.output_name
     output_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         output_dir / "best_robust_oof.npz",
@@ -218,9 +241,15 @@ def main() -> None:
     report = {
         "method": "Global continuous-field blend selected only on buffered Earth OOF; no region/lore-adaptive weights",
         "inputs": {
-            "deep": deep_path.relative_to(ROOT).as_posix(),
-            "shallow": shallow_path.relative_to(ROOT).as_posix(),
-            "base_physics": base_path.relative_to(ROOT).as_posix(),
+            "deep": deep_path.resolve().relative_to(ROOT).as_posix()
+            if deep_path.resolve().is_relative_to(ROOT)
+            else str(deep_path),
+            "shallow": shallow_path.resolve().relative_to(ROOT).as_posix()
+            if shallow_path.resolve().is_relative_to(ROOT)
+            else str(shallow_path),
+            "base_physics": base_path.resolve().relative_to(ROOT).as_posix()
+            if base_path.resolve().is_relative_to(ROOT)
+            else str(base_path),
         },
         "selection": {
             "robust_score_definition": "0.4*detailed + 0.2*broad + 0.2*worst_fold_detailed + 0.2*worst_fold_broad",
