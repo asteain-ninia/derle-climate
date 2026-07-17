@@ -107,7 +107,15 @@ def main() -> None:
     parser.add_argument("--profile", choices=("deployed", "conservative", "shallow"), default="deployed")
     parser.add_argument("--target-mode", choices=("absolute", "base_residual"), default="absolute")
     parser.add_argument("--adopt-report", action="store_true")
+    parser.add_argument(
+        "--base-npz",
+        type=Path,
+        default=None,
+        help="基礎場npzの差し替え（既定: config の base_physics）。診断用。--adopt-report とは併用不可",
+    )
     args = parser.parse_args()
+    if args.adopt_report and args.base_npz is not None:
+        raise ValueError("--base-npz による基礎場差し替え結果を公式記録へ採用してはならない")
     if args.fold_count < 3:
         raise ValueError("At least three longitude folds are required")
     if not 0.0 <= args.buffer_deg < 180.0 / args.fold_count:
@@ -126,7 +134,8 @@ def main() -> None:
     device = args.device or training["default_device"]
     seed = int(training["random_seed"])
 
-    with np.load(ROOT / paths["base_physics"]) as source:
+    base_path = args.base_npz if args.base_npz is not None else ROOT / paths["base_physics"]
+    with np.load(base_path) as source:
         base = {key: np.asarray(source[key]) for key in source.files}
     land = base["land"].astype(bool)
     elevation = np.asarray(base["elev"], dtype=float)
@@ -237,7 +246,9 @@ def main() -> None:
         dry_threshold_scale=float(classifier["dry_threshold_scale"]),
         desert_fraction=float(classifier["desert_fraction"]),
     )
-    if args.profile == "deployed" and args.target_mode == "absolute":
+    if args.base_npz is not None:
+        output_name = f"v11_continuous_oof_custom_base_{base_path.stem}_{args.profile}_{args.target_mode}"
+    elif args.profile == "deployed" and args.target_mode == "absolute":
         output_name = "v11_continuous_oof"
     else:
         output_name = f"v11_continuous_oof_candidate_{args.profile}_{args.target_mode}"
@@ -347,6 +358,7 @@ def main() -> None:
         "regularization_profile": args.profile,
         "target_mode": args.target_mode,
         "device": device,
+        "base_npz": base_path.relative_to(ROOT).as_posix() if base_path.is_relative_to(ROOT) else str(base_path),
         "feature_count": len(feature_names),
         "feature_names_match_deployed": feature_names_match(
             feature_names,

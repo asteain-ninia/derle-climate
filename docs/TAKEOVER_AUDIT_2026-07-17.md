@@ -104,7 +104,7 @@ oof_classifier_sweep）→ 出界転用 `simulate_shukkai_v11.py`（凍結.ubj�
 
 ## 追記 2026-07-17（地雷対処セッション）
 
-地雷 1・2・3・5・6・7・8 を対処した。9 のみ未対処で残る（4 は性質上残る）。
+地雷 1・2・3・5・6・7・8・9 を対処した（4 は性質上残る）。
 
 - **地雷1 対処済み**: `evaluate_v11_continuous_oof.py` の比較を `feature_names_match()`
   （タプル/リスト非依存）に修正。`--buffer-deg 15` で再実行し、公式記録
@@ -130,6 +130,13 @@ oof_classifier_sweep）→ 出界転用 `simulate_shukkai_v11.py`（凍結.ubj�
   （import は約0.8秒に。exec連鎖の区切り文字列は不変更）
 - **地雷8 対処済み**: `evaluate_v11_season_phase_fix.py --adopt` は公式npz・
   summary・公式レポートをタイムスタンプ付き .bak に退避してから上書きする
+- **地雷9 対処済み（帰属確定）**: `outputs/v11_oof_blend_sweep/summary.json` が一次
+  ソース。「65.15%」は best_detailed（shallow 0.2 + base 0.9、詳細 65.1505%）を指す
+  が、スイープ自身の選択基準 robust_score では best_robust（shallow 1.0 + base 0.9、
+  詳細 65.1409%、robust 0.6781 > 0.6777）が勝つ。**次段階2で再現・比較する場合は
+  best_robust（shallow 1.0 / base 0.9）を既定とし、best_detailed は参考値とする。**
+  なお blend の base_physics 入力は下記のとおり HGB-OOF 場なので、このブレンドは
+  「深XGB-OOF + 浅XGB-OOF + HGB-OOF」の純ML合成であり決定論物理は含まれない
 
 ### 重大な発見: base_earth_physics.npz は物理場ではない
 
@@ -164,6 +171,14 @@ SHA256 照合により `02_current_models/v11_earth/models/base_earth_physics.np
 
 再現性: `python scripts/generate_base_earth_physics.py`（照合のみ・無害）が凍結npz
 とキーごとに比較して判定を出す。sklearn 1.9.0 / 経度fold・seed固定。
+
+### 次段階1 閉ループ試験を同日実施（結果は別報告）
+
+出界配備手順を Earth に適用した閉ループ試験と、物理基礎場で fold 再学習した
+厳格OOF（次段階2ベースライン）を実施した。**配備構成の Earth 実測は詳細 46.1% /
+大分類 67.1%（in-sample）、正直な転用精度見積もりは詳細 49.67% / 大分類 66.20%
+（物理基礎場OOF）に更新**。SST寒冷重畳は全球には無害だが縁海沿岸帯で最大 −26.7pt。
+詳細・再現手順は `reports/CLOSED_LOOP_EARTH_2026-07-17.md`。
 
 ## プロジェクト規約（AGENTS.md の絶対方針 — 要旨）
 
