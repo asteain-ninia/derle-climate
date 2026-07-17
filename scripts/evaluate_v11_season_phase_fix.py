@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import shutil
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -123,11 +125,20 @@ def main() -> None:
     )
     evaluator.plot_comparison(arrays, evaluation, output_dir / "comparison.png")
     if args.adopt:
+        official_output = ROOT / "outputs" / "v11_earth"
+        # 公式成果物を上書きする前に必ず退避する（無バックアップ上書き事故の防止）
+        backup_stamp = time.strftime("%Y%m%dT%H%M%S")
+        for original in (
+            source_path,
+            official_output / "summary.json",
+            ROOT / "reports" / "earth_validation_v11.json",
+        ):
+            if original.exists():
+                shutil.copy2(original, original.with_name(f"{original.name}.pre_adopt_{backup_stamp}.bak"))
         np.savez_compressed(source_path, **{**model, "K": corrected})
         evaluation["model"] = "v11"
         evaluation["path"] = source_path.relative_to(ROOT).as_posix()
         evaluation["season_phase_fix"]["status"] = "adopted"
-        official_output = ROOT / "outputs" / "v11_earth"
         (official_output / "summary.json").write_text(
             json.dumps(evaluation, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -141,7 +152,7 @@ def main() -> None:
         model_dir = ROOT / config["paths"]["model_dir"]
         with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in official_output.iterdir():
-                if path.is_file():
+                if path.is_file() and not path.name.endswith(".bak"):
                     archive.write(path, arcname=f"outputs/{path.name}")
             archive.write(ROOT / "config" / "v11_earth.json", arcname="config/v11_earth.json")
             archive.write(ROOT / "02_current_models" / "v11_earth" / "train_earth_v11.py", arcname="train_earth_v11.py")

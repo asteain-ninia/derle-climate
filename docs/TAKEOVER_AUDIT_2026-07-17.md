@@ -23,7 +23,7 @@ Claude Code へ引き継がれた。本文書はその際の全面調査の結�
 - → v11 は「高信頼で採用」から「再検証を要する暫定転用」へ格下げ済み
 - 従来併記の「OOF 70.08%」は別物（診断用直接分類器）。配備回帰の汎化値ではない
 - 月別降水NaN評価バグは修正済み（月降水RMSE 9.22mm、位相中央値0.076月、P90 0.261月）
-- テスト 44件 PASS（2026-07-17 に新環境で再確認済み）
+- テスト 46件 PASS（引き継ぎ時44件。2026-07-17 のガードテスト2件追加後も全PASS）
 
 次段階5項目の定義元は `reports/CLAUDE_FABLE_REVIEW_V11.md` 末尾（NEXT_TASK.md の
 フェーズA〜Eは旧世代）:
@@ -94,13 +94,76 @@ oof_classifier_sweep）→ 出界転用 `simulate_shukkai_v11.py`（凍結.ubj�
   ファイルは無い（環境凍結の記録も無い）
 - GPU: RTX 4080 16GB。XGBoost系6スクリプトは cuda 既定（GPU無し環境では
   `--device cpu` 明示が必要）。厳格OOF一周の実測 100.81秒（cuda）
-- テスト: `python -m pytest tests -q` → 44件 PASS（旧位置・新位置とも確認済み）
+- テスト: `python -m pytest tests -q` → 46件 PASS（引き継ぎ時44件＋ガードテスト2件）
 - I/O は encoding='utf-8' 明示で日本語Windows安全。自作スクリプトで読む際も
   utf-8 明示のこと（`python -X utf8` が無難）
 - data/raw・data/processed・tmp/pdfs 完備 — ネットワーク再取得なしで全パイプ
   ライン再実行可能
 - モデル形式: XGBoost は .ubj（`XGBRegressor().load_model()`）。xgboost 3.3系で
   保存されたため下位版でのload互換は未検証
+
+## 追記 2026-07-17（地雷対処セッション）
+
+地雷 1・2・3・5・6・7・8 を対処した。9 のみ未対処で残る（4 は性質上残る）。
+
+- **地雷1 対処済み**: `evaluate_v11_continuous_oof.py` の比較を `feature_names_match()`
+  （タプル/リスト非依存）に修正。`--buffer-deg 15` で再実行し、公式記録
+  56.5443…% / 73.6608…% を**ビット一致で再現**、修正後フラグは true。この根拠に
+  基づき公式記録 `reports/earth_validation_v11.json` の
+  `feature_names_match_deployed` を false→true に修正（数値は一切触っていない。
+  修正前のバックアップは `reports/earth_validation_v11.pre-claude-20260717.bak.json`）
+- **地雷2 対処済み**: `tests/test_v11_continuous_oof.py` に公式OOF記録
+  （56.54%/73.66%・buffer 15・fold 6・feature 128 等）を固定するガードテストを追加
+- **地雷3 対処済み — ただし重大な発見を伴う（下記）**:
+  生成手段は `scripts/generate_base_earth_physics.py` として確保。実行検証済みで、
+  凍結npzの**全9キーをビット一致で再現**する
+- **地雷5 対処済み**: `simulate_shukkai_v11.py` を現行コード（07-17 00:59改変後）で
+  再実行し、公式 `outputs/v11_shukkai/climate_model_v11.npz` の**全22配列と
+  ビット一致**を確認。summary.json の差は `earth_source` の説明文1箇所のみ
+  （旧「accepted; 90.02%…」→ 新「provisional; 56.54%…」で、新の方が正確）。
+  再実行成果物を公式として採用し、旧成果物は
+  `outputs/v11_shukkai.pre-claude-20260717.bak/` と
+  `outputs/shukkai_climate_v11.zip.pre-claude-20260717.bak` に退避
+- **地雷6 対処済み**: `scripts/generate_v11_artifact_manifest.py` を新設し
+  `reports/v11_artifact_manifest.tsv` を再生成（無引数=照合のみ / --write で更新）
+- **地雷7 対処済み**: `evaluate_shukkai_v10_ablation.py` を main() ガード化
+  （import は約0.8秒に。exec連鎖の区切り文字列は不変更）
+- **地雷8 対処済み**: `evaluate_v11_season_phase_fix.py --adopt` は公式npz・
+  summary・公式レポートをタイムスタンプ付き .bak に退避してから上書きする
+
+### 重大な発見: base_earth_physics.npz は物理場ではない
+
+SHA256 照合により `02_current_models/v11_earth/models/base_earth_physics.npz` は
+`outputs/_precip_hgb_poisson_experiment/earth_precip_hgb_oof.npz` および
+`outputs/_annual_precip_stack_experiment/earth_annual_stack_oof.npz` と**バイト同一**
+（SHA256 2FFFDA2B…）。生成元は
+`docs/codex_session_2026-07-16/work_scripts/precip_hgb_experiment.py`（git追跡外
+アーカイブ）で、実体は:
+
+- Tm/Tann = 地球観測 1991-2020 への **HistGradientBoosting 経度20°×5fold OOF 予測**
+- Pm/P = 同 **HGB Poisson OOF 予測**を陸平均 730mm に再スケール
+- K = その場への classify_koppen（c_boundary 0、highland 2800、tropical_monthly
+  True、乾燥閾値は既定値でありv11configの0.94/0.54ではない）
+- 観測の無いセル（小島嶼・海洋）は **0 のまま**（simulate出力との差の正体）
+
+含意（本文書の旧記述の訂正を含む）:
+
+1. 「物理基礎場のみ 64.88%」は**学習ゼロの決定論物理場の成績ではない**。それ自体が
+   観測に学習した HGB の空間OOF成績である。「フルML(56.54%)が学習ゼロの基礎場に
+   負ける」という要約は不正確で、正しくは「深いXGBoost回帰＋規則分類の配備
+   パイプラインが、浅いHGBのOOF予測に負ける」
+2. **訓練/配備の基礎場非対称**: Earth v11 の128特徴のうち base 系
+   （base_temperature、log_base_monthly_precipitation ほか base["Tm"/"Pm"/"P"/"Tann"]
+   由来）は、Earth学習・OOF診断では HGB-OOF場から、出界転用では
+   simulate_core_v10（決定論物理）から計算される。**SST非対称（Fable査読の最優先
+   懸念）より上流に、より大きい非対称が存在する。**本文書の「基礎場の生成法
+   (simulate_core_v10)は同一なので『基礎場も非対称』と拡大解釈しないこと」という
+   記述（raw JSON 由来）は**誤りだったので撤回する**
+3. 次段階2「物理基礎場中心の再設計」は、この事実を前提に設計し直す必要がある
+   （中心に据える「基礎場」が何であるべきかから）
+
+再現性: `python scripts/generate_base_earth_physics.py`（照合のみ・無害）が凍結npz
+とキーごとに比較して判定を出す。sklearn 1.9.0 / 経度fold・seed固定。
 
 ## プロジェクト規約（AGENTS.md の絶対方針 — 要旨）
 

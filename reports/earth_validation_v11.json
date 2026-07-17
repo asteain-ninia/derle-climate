@@ -1776,7 +1776,7 @@
           "target_mode": "absolute",
           "device": "cuda",
           "feature_count": 128,
-          "feature_names_match_deployed": false,
+          "feature_names_match_deployed": true,
           "folds": [
             {
               "fold": 0,

@@ -31,6 +31,11 @@ def load_json(path: Path) -> dict[str, object]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def feature_names_match(feature_names, deployed_names) -> bool:
+    """Compare feature-name sequences by content; tuple vs list must not matter."""
+    return tuple(feature_names) == tuple(deployed_names)
+
+
 def circular_distance_degrees(longitude: np.ndarray, boundary: float) -> np.ndarray:
     return np.abs((longitude - boundary + 180.0) % 360.0 - 180.0)
 
@@ -343,8 +348,9 @@ def main() -> None:
         "target_mode": args.target_mode,
         "device": device,
         "feature_count": len(feature_names),
-        "feature_names_match_deployed": feature_names == load_json(
-            ROOT / "02_current_models" / "v11_earth" / "models" / "feature_names.json"
+        "feature_names_match_deployed": feature_names_match(
+            feature_names,
+            load_json(ROOT / "02_current_models" / "v11_earth" / "models" / "feature_names.json"),
         ),
         "folds": fold_contracts,
         "elapsed_seconds": time.perf_counter() - started,

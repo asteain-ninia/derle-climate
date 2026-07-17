@@ -16,3 +16,7 @@ data/raw/*
 # Codex session archive (large binaries; preserved by physical copy, not git).
 docs/codex_session_2026-07-16/
 
+# 上書き前退避ファイル（evaluate_v11_season_phase_fix --adopt 等が生成。物理コピーで保全）
+*.bak
+*.bak.json
+

@@ -28,20 +28,23 @@
 
 - Python 3.12（グローバル環境）+ xgboost 3.3.0、GPU（RTX 4080）前提。
   XGBoost系スクリプトは cuda 既定
-- テスト: `python -m pytest tests -q`（44件、2026-07-17時点全PASS）
+- テスト: `python -m pytest tests -q`（46件、2026-07-17時点全PASS。公式OOF記録
+  56.54%はガードテストで固定済み — 意図的に更新する場合はテストも書き換える）
 - 公式OOFの再現: `python scripts/evaluate_v11_continuous_oof.py --buffer-deg 15`
   （**既定の24.0では公式記録56.54%を再現できない**。`--adopt-report` は公式記録を
   上書きするので通常付けない）
-- `scripts/evaluate_shukkai_v10_ablation.py` は import しただけで重い計算が走る
-- `evaluate_v11_season_phase_fix.py --adopt` は公式npzをバックアップなしで上書き
+- `evaluate_v11_season_phase_fix.py --adopt` は公式npz等を .bak 退避してから上書き
 
 ## 引き継ぎ由来の構造メモ
 
 - 物理エンジンは v05 → v10 → v11 の3段 exec 連鎖で注入される
   （`02_current_models/v05_shukkai/simulate_climate_v05.py` が本体）。
   区切りコメントの編集は4系統を連鎖崩壊させる
-- `02_current_models/v11_earth/models/base_earth_physics.npz` の生成スクリプトは
-  存在しない（地雷。基礎場を触る前に再現手段を確保する）
+- `02_current_models/v11_earth/models/base_earth_physics.npz` の再生成は
+  `scripts/generate_base_earth_physics.py`（既定は照合のみ・上書きしない）。
+  **この「基礎場」は決定論物理ではなく、地球観測に学習した HGB の経度5fold OOF
+  予測**（詳細と含意は TAKEOVER_AUDIT の「追記 2026-07-17」参照）。出界側の基礎場
+  は simulate_core_v10（決定論物理）で、訓練/配備が非対称
 - git は成果物を運べない（.gitignore で outputs/*・data/raw/* 除外、npz/png/zip は
   LFS）。このディレクトリの物理コピーだけが完全なバックアップになる
 - `docs/codex_session_2026-07-16/` は Codex セッションの成果報告・図・実験スクリプト

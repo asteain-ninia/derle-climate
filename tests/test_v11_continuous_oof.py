@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,35 @@ def test_longitude_oof_buffer_wraps_at_dateline() -> None:
     assert excluded[60]
     assert not training[-1]
     assert not training[60]
+
+
+def test_feature_name_contract_compares_content_not_sequence_type() -> None:
+    # 2026-07-17 引き継ぎ監査 地雷1: タプル vs リストの == 比較で常に False に
+    # なる記録バグの再発防止。
+    assert OOF.feature_names_match(("a", "b"), ["a", "b"])
+    assert not OOF.feature_names_match(("a", "b"), ["b", "a"])
+    assert not OOF.feature_names_match(("a",), ["a", "b"])
+
+
+def test_official_strict_oof_record_is_pinned() -> None:
+    # 公式の厳格空間OOF記録（転用精度の一次ソース）。--adopt-report の再実行や
+    # 既定 buffer-deg (24.0) での黙った上書きをここで検出する。公式記録の再現には
+    # --buffer-deg 15 が必須。値を意図的に更新する場合のみ本テストを書き換えること。
+    report = json.loads(
+        (ROOT / "reports" / "earth_validation_v11.json").read_text(encoding="utf-8")
+    )
+    oof = report["v11"]["validation_scope"]["continuous_pipeline_spatial_oof"]
+    assert oof["status"] == "diagnostic_only_not_an_adoption_candidate"
+    contract = oof["contract"]
+    assert contract["fold_count"] == 6
+    assert contract["buffer_deg"] == 15.0
+    assert contract["estimator_scale"] == 1.0
+    assert contract["regularization_profile"] == "deployed"
+    assert contract["target_mode"] == "absolute"
+    assert contract["feature_count"] == 128
+    assert contract["feature_names_match_deployed"] is True
+    assert oof["detailed"]["accuracy"] == 0.5654432493441558
+    assert oof["broad"]["accuracy"] == 0.7366080075478257
 
 
 def test_regularization_profiles_only_change_tree_capacity() -> None:
