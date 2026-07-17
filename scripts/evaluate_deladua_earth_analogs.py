@@ -71,11 +71,15 @@ DESCRIPTOR_NAMES = (
     "sea_direction_east",  # 最寄り海への東西方位（+1=海が東、-1=海が西）
     "west_ocean_fetch",
     "east_ocean_fetch",
+    # 2026-07-17 改訂: 惑星平均気温の差（Earth 14.2°C vs 出界 8.0°C）を織り込むため、
+    # 決定論物理基礎場の絶対気温2種を追加（緯度だけでは同緯度=同温を仮定してしまう）
+    "base_annual_temperature_c",
+    "base_seasonal_range_c",
 )
 
 
-def descriptors(physics, land, ocean, elevation, sst) -> np.ndarray:
-    """(H, W, 8) の記述子。Earth/出界とも同一関数・同一定義で計算する."""
+def descriptors(physics, land, ocean, elevation, sst, base_tann, base_trange) -> np.ndarray:
+    """(H, W, 10) の記述子。Earth/出界とも同一関数・同一定義で計算する."""
     geometry = physics["geometry_fields"](land, ocean, elevation)
     distance_land, continentality, _, _, _, _, _ = geometry
     _, nearest = distance_transform_edt(~ocean, return_indices=True)
@@ -99,6 +103,8 @@ def descriptors(physics, land, ocean, elevation, sst) -> np.ndarray:
             sea_direction_east,
             west_fetch,
             east_fetch,
+            np.asarray(base_tann, dtype=float),
+            np.asarray(base_trange, dtype=float),
         ],
         axis=-1,
     )
@@ -133,7 +139,12 @@ def main() -> None:
     # --- Earth 参照 ---
     earth_land, earth_ocean, earth_elev, _ = physics["earth_geography_v10"]()
     _, _, earth_sst = physics["currents"](earth_land, earth_ocean)
-    earth_desc = descriptors(physics, earth_land, earth_ocean, earth_elev, earth_sst)
+    with np.load(ROOT / "outputs" / "v11_physics_base_earth" / "base_earth_physics_deterministic.npz") as z:
+        earth_base_tm = np.asarray(z["Tm"])
+    earth_desc = descriptors(
+        physics, earth_land, earth_ocean, earth_elev, earth_sst,
+        earth_base_tm.mean(axis=0), earth_base_tm.max(axis=0) - earth_base_tm.min(axis=0),
+    )
     observed = evaluator.map_observed(np.asarray(Image.open(evaluator.OBSERVED_TIF), dtype=np.uint8))
     earth_valid = earth_land & (observed >= 0)
     earth_matrix = earth_desc[earth_valid]
@@ -169,7 +180,19 @@ def main() -> None:
     for scenario in planet["bathymetry_scenarios"]:
         sst, sea, _, _, _ = physics["bathy_scenario"](base_map, ocean, scenario)
         coast = land & binary_dilation(sea, iterations=3)
-        desc = descriptors(physics, land, ocean, elevation, sst)
+        base = physics["simulate_core_v10"](
+            land, ocean, elevation, sst,
+            float(planet["global_mean_c"]),
+            float(planet["axial_tilt_deg"]),
+            float(planet["target_land_precip_mm"]),
+            months=int(planet["months"]),
+            niter=int(planet["iterations"]),
+        )
+        base_tm = np.asarray(base["Tm"])
+        desc = descriptors(
+            physics, land, ocean, elevation, sst,
+            base_tm.mean(axis=0), base_tm.max(axis=0) - base_tm.min(axis=0),
+        )
         query = desc[coast]
         query_z = (query - mean) / std_safe
         idx, dist = knn(query_z, earth_z, args.k)
@@ -177,7 +200,11 @@ def main() -> None:
         neighbor_classes = earth_classes[idx]  # (n_cells, k)
         arid_fraction = np.isin(neighbor_classes, arid_indices).mean(axis=1)
         median_nn = np.median(dist, axis=1)
-        interpolation_ok = dist[:, 0] <= self_nn_q95
+        # 有効性ゲートは多数決に使う近傍そのもの（k近傍距離の中央値）を、Earth自身の
+        # 同じ統計量の q95 と比較する。1-NN の q95 は「地理的な隣接セル=ほぼ複製」の
+        # 存在を前提にした基準で、惑星間比較では構造的に満たせないため参考値に落とす
+        interpolation_ok = median_nn <= self_knn_median_q95
+        strict_nn_ok = dist[:, 0] <= self_nn_q95
 
         cell_lat = lat2d[coast]
         cell_lon = physics["LON"][coast]
@@ -197,7 +224,8 @@ def main() -> None:
                     float(np.quantile(arid_fraction[selector], 0.25)),
                     float(np.quantile(arid_fraction[selector], 0.75)),
                 ],
-                "nearest_within_earth_q95_pct": float(interpolation_ok[selector].mean() * 100),
+                "knn_median_within_earth_q95_pct": float(interpolation_ok[selector].mean() * 100),
+                "strict_nearest_within_q95_pct": float(strict_nn_ok[selector].mean() * 100),
                 "median_knn_distance_vs_earth_median_q95": float(
                     np.median(median_nn[selector]) / self_knn_median_q95
                 ),
