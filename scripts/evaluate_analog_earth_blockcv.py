@@ -299,9 +299,11 @@ def main() -> None:
     }
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    payload = json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
+    (OUTPUT_DIR / "summary.json").write_text(payload, encoding="utf-8")
+    # k ごとの版も必ず残す（既定名だけだと --k 再実行で公式値が黙って消える。
+    # TAKEOVER_AUDIT 地雷2と同型の事故を防ぐ。報告書が引く正は summary_k40.json）
+    (OUTPUT_DIR / f"summary_k{args.k}.json").write_text(payload, encoding="utf-8")
     np.savez_compressed(
         OUTPUT_DIR / "blockcv_fields.npz",
         pred_class_majority=pred_full["class_majority"],

@@ -68,6 +68,8 @@ def main() -> None:
         )
         flush({"compile_seconds": time.perf_counter() - compile_started, "status": "compiled"})
 
+        # 引数名は exoplasim.Model.configure の実シグネチャに合わせること
+        # （'snow' は存在しない。積雪は snowicealbedo/maxsnow で制御する）
         model.configure(
             startemp=5772.0,
             flux=1367.0,
@@ -78,7 +80,6 @@ def main() -> None:
             gravity=9.80665,
             aquaplanet=False,
             seaice=True,
-            snow=True,
             vegetation=0,
             wetsoil=False,
             physicsfilter="gp|exp|sp",

@@ -117,6 +117,32 @@ def main() -> None:
         top_cls = np.asarray(z["analog_top_class"])
         gate_ratio = np.asarray(z["gate_ratio"])
     name_index = resolve_region_indices(top_lat, top_lon, regions_earth)
+    analog_in_grid = base["analog_in"].astype(bool)
+
+    def place_table(mask: np.ndarray, limit: int = 5) -> list[dict]:
+        """在圏マスク内の類似地地名シェア表（面積重み）。空なら空表."""
+        if not np.any(mask):
+            return []
+        names = name_index[mask]
+        classes = top_cls[mask]
+        flat_w = np.repeat(weights[mask], names.shape[1])
+        flat_names = names.ravel()
+        flat_cls = classes.ravel()
+        ok = flat_names >= 0
+        if not ok.any():
+            return []
+        total = float(flat_w[ok].sum())
+        entries = []
+        for value in np.unique(flat_names[ok]):
+            sel = ok & (flat_names == value)
+            cls_vals, cls_counts = np.unique(flat_cls[sel & (flat_cls >= 0)], return_counts=True)
+            entries.append({
+                "place": regions_earth[int(value)]["name"],
+                "share_pct": float(flat_w[sel].sum() / total * 100.0),
+                "dominant_class": MODEL_CODES[int(cls_vals[cls_counts.argmax()])] if cls_vals.size else "?",
+            })
+        entries.sort(key=lambda item: -item["share_pct"])
+        return entries[:limit]
 
     agreement_type = base["agreement_type"]
     # 係争 = 全不一致(0) または 同族2票のみ(3)。族またぎ2系一致(1,2)と3系一致(4)は係争としない
@@ -279,25 +305,8 @@ def main() -> None:
             differ = (grids[0] != grids[1]) | (grids[1] != grids[2])
             flips[name] = float(weights[mask & differ].sum() / mask_w * 100.0)
 
-        cell_w = weights[mask]
-        names_r = name_index[mask]
-        classes_r = top_cls[mask]
-        flat_w = np.repeat(cell_w, names_r.shape[1])
-        flat_names = names_r.ravel()
-        flat_cls = classes_r.ravel()
-        ok = flat_names >= 0
-        place_entries = []
-        if ok.any():
-            total = float(flat_w[ok].sum())
-            for value in np.unique(flat_names[ok]):
-                sel = ok & (flat_names == value)
-                cls_vals, cls_counts = np.unique(flat_cls[sel & (flat_cls >= 0)], return_counts=True)
-                place_entries.append({
-                    "place": regions_earth[int(value)]["name"],
-                    "share_pct": float(flat_w[sel].sum() / total * 100.0),
-                    "dominant_class": MODEL_CODES[int(cls_vals[cls_counts.argmax()])] if cls_vals.size else "?",
-                })
-            place_entries.sort(key=lambda item: -item["share_pct"])
+        # 地名は在圏セルのみで集計する（独立レビュー指摘M3、2026-07-21）
+        place_entries = place_table(mask & analog_in_grid)
 
         ml_code = systems["ml"]["dominant"]
         an_code = systems["analog"]["dominant"]

@@ -60,6 +60,7 @@ def main() -> None:
             top_lat = np.asarray(z["analog_top_lat"])   # (H, W, 8)
             top_lon = np.asarray(z["analog_top_lon"])
             top_cls = np.asarray(z["analog_top_class"])  # (H, W, 8)
+            gate_pass = np.asarray(z["gate_pass"]).astype(bool)
             land = np.asarray(z["land"]).astype(bool)
             lat1d = np.asarray(z["lat"], dtype=float)
             lon1d = np.asarray(z["lon"], dtype=float)
@@ -93,41 +94,66 @@ def main() -> None:
             "南方周極大陸(-78..-50)": land & (lat2d >= -78) & (lat2d <= -50),
         }
 
-        scenario_tables: dict[str, object] = {}
-        for region_name, mask in shukkai_regions.items():
+        def tabulate(mask: np.ndarray) -> list[dict]:
+            """地名シェア表。マスクが空なら空表."""
             if not np.any(mask):
-                continue
-            cell_w = weights[mask]                      # (n,)
+                return []
             names = name_index[mask]                    # (n, 8)
             classes = top_cls[mask]                     # (n, 8)
-            flat_w = np.repeat(cell_w, names.shape[1])
+            flat_w = np.repeat(weights[mask], names.shape[1])
             flat_names = names.ravel()
             flat_cls = classes.ravel()
             ok = flat_names >= 0
+            if not ok.any():
+                return []
             total = float(flat_w[ok].sum())
             entries = []
             for index in np.unique(flat_names[ok]):
                 sel = ok & (flat_names == index)
-                share = float(flat_w[sel].sum() / total * 100.0)
                 cls_vals, cls_counts = np.unique(flat_cls[sel & (flat_cls >= 0)], return_counts=True)
-                top_class = MODEL_CODES[int(cls_vals[cls_counts.argmax()])] if cls_vals.size else "?"
                 entries.append({
                     "place": regions_earth[int(index)]["name"],
-                    "share_pct": share,
-                    "dominant_class": top_class,
+                    "share_pct": float(flat_w[sel].sum() / total * 100.0),
+                    "dominant_class": MODEL_CODES[int(cls_vals[cls_counts.argmax()])] if cls_vals.size else "?",
                 })
             entries.sort(key=lambda item: -item["share_pct"])
-            scenario_tables[region_name] = entries[:TOP_NAMES]
+            return entries[:TOP_NAMES]
+
+        scenario_tables: dict[str, object] = {}
+        for region_name, mask in shukkai_regions.items():
+            if not np.any(mask):
+                continue
+            # 独立レビュー指摘（2026-07-21）: ゲート未適用の地名表は、外挿が強い案ほど
+            # 見かけの一致率が高く出て信頼度シグナルが反転する。在圏率を必ず併記し、
+            # 在圏セルのみの表を正とする（凍結宣言の「減光セルは割り引く」に合わせる）。
+            in_gate_pct = float(weights[mask & gate_pass].sum() / weights[mask].sum() * 100.0)
+            scenario_tables[region_name] = {
+                "analog_in_gate_pct": in_gate_pct,
+                "verdict": (
+                    "判定不能（在圏20%未満・地名は参考外）" if in_gate_pct < 20.0
+                    else "参考可（在圏率を併読）"
+                ),
+                "places_in_gate": tabulate(mask & gate_pass),
+                "places_all_cells": tabulate(mask),
+            }
 
         report[scenario] = scenario_tables
-        top_global = scenario_tables["全球陸域"][:3]
-        print(json.dumps({"scenario": scenario,
-                          "global_top3": [(e["place"], round(e["share_pct"], 1)) for e in top_global]},
-                         ensure_ascii=False), flush=True)
+        global_table = scenario_tables["全球陸域"]
+        print(json.dumps({
+            "scenario": scenario,
+            "global_in_gate_pct": round(global_table["analog_in_gate_pct"], 1),
+            "global_top3_in_gate": [
+                (e["place"], round(e["share_pct"], 1)) for e in global_table["places_in_gate"][:3]
+            ],
+        }, ensure_ascii=False), flush=True)
 
     (ANALOG_DIR / "analog_places_summary.json").write_text(
         json.dumps({
-            "note": "地域別・類似地トップ地名（トップ8近傍×セル面積重み。rank重みなし）",
+            "note": (
+                "地域別・類似地トップ地名（トップ8近傍×セル面積重み。rank重みなし）。"
+                "places_in_gate が正、places_all_cells は診断用。analog_in_gate_pct<20% の地域は"
+                "地名を参考外とする（独立レビュー指摘M3、2026-07-21）"
+            ),
             "source_regions": str(REGIONS_JSON.relative_to(ROOT)),
             "elapsed_seconds": time.perf_counter() - started,
             "scenarios": report,
