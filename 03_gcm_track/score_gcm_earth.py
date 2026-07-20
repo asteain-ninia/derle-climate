@@ -89,14 +89,30 @@ def regrid_to_1deg(field, src_lat, src_lon):
     return out, target_lat, target_lon
 
 
-def coarsen_to_gaussian_and_back(field, target_lat_count):
-    """観測を T21 相当へ粗視化してから 1°へ戻す（解像度の天井を測るため）."""
+def coarsen_to_gaussian_and_back(field, target_lat_count, valid_mask):
+    """観測を T21 相当へ粗視化してから 1°へ戻す（解像度の天井を測るため）.
+
+    **重要**: 観測場は海上が NaN。素朴に zoom すると NaN が隣接陸セルへ伝播し、
+    その後 nan_to_num で 0°C になって沿岸を壊す（2026-07-21に実際に踏んだ）。
+    マスク重み付きで粗視化する: (値×マスク) と マスク を別々に粗視化して割る。
+    """
     from scipy.ndimage import zoom
 
     factor_lat = target_lat_count / field.shape[-2]
     factor_lon = (target_lat_count * 2) / field.shape[-1]
-    coarse = zoom(field, (1,) * (field.ndim - 2) + (factor_lat, factor_lon), order=1)
-    back = zoom(coarse, (1,) * (field.ndim - 2) + (1 / factor_lat, 1 / factor_lon), order=1)
+    zoom_in = (1,) * (field.ndim - 2) + (factor_lat, factor_lon)
+    zoom_out = (1,) * (field.ndim - 2) + (1 / factor_lat, 1 / factor_lon)
+
+    mask = np.broadcast_to(valid_mask, field.shape).astype(float)
+    filled = np.where(np.isfinite(field) & (mask > 0), field, 0.0)
+    coarse_value = zoom(filled, zoom_in, order=1)
+    coarse_mask = zoom(mask, zoom_in, order=1)
+    coarse = np.divide(coarse_value, coarse_mask,
+                       out=np.zeros_like(coarse_value), where=coarse_mask > 1e-6)
+
+    back_value = zoom(coarse * (coarse_mask > 1e-6), zoom_out, order=1)
+    back_mask = zoom((coarse_mask > 1e-6).astype(float), zoom_out, order=1)
+    back = np.divide(back_value, back_mask, out=np.zeros_like(back_value), where=back_mask > 1e-6)
     return back[..., : field.shape[-2], : field.shape[-1]]
 
 
@@ -193,10 +209,15 @@ def main() -> None:
 
     gcm_detailed, gcm_broad, gcm_class = score(gcm_t_1deg, gcm_p_1deg)
 
+    # 分類器の天井: **観測T/Pをそのまま**分類器に通して観測Köppen図と比べる。
+    # 規則ベース分類器が完璧な入力から Beck図をどこまで再現できるかの上限で、
+    # このフレームワーク全体の天井。解像度の天井はこれと比べて読む。
+    classifier_detailed, classifier_broad, _ = score(np.nan_to_num(obs_t), np.nan_to_num(obs_p))
+
     # 解像度の天井: 観測を T21 相当に粗視化して戻し、同じ分類器で採点
-    ceil_t = coarsen_to_gaussian_and_back(obs_t, lat.size)
-    ceil_p = coarsen_to_gaussian_and_back(obs_p, lat.size)
-    ceiling_detailed, ceiling_broad, _ = score(np.nan_to_num(ceil_t), np.nan_to_num(ceil_p))
+    ceil_t = coarsen_to_gaussian_and_back(obs_t, lat.size, valid)
+    ceil_p = coarsen_to_gaussian_and_back(obs_p, lat.size, valid)
+    ceiling_detailed, ceiling_broad, _ = score(ceil_t, ceil_p)
 
     # ノイズ床: 前半 vs 後半の相互一致（同じモデル・同じ設定なので差は内部変動のみ）
     _, _, class_first = score(first_t_1deg, first_p_1deg)
@@ -208,8 +229,15 @@ def main() -> None:
 
     # 経度構造: 帯平均を除いた残差場の空間相関
     def zonal_residual(field):
-        zonal = np.average(np.where(valid, field, np.nan), axis=1,
-                           weights=np.where(valid, 1.0, 0.0))
+        """帯平均（陸のみ）を引いた残差。陸が1セルも無い緯度行は NaN にする.
+
+        海だけの緯度帯では平均が定義できない（重み和0）。np.average は例外を投げるので
+        自前で割る。残差場スキルは valid セルのみで評価するので NaN 行は落ちる。
+        """
+        mask = valid.astype(float)
+        total = mask.sum(axis=1)
+        summed = np.where(valid, field, 0.0).sum(axis=1)
+        zonal = np.divide(summed, total, out=np.full_like(summed, np.nan), where=total > 0)
         return field - zonal[:, None]
 
     t_annual_gcm = gcm_t_1deg.mean(axis=0)
@@ -269,7 +297,14 @@ def main() -> None:
         "run_dir": str(run_dir),
         "years_used": len(monthly_t),
         "accuracy": {"detailed": gcm_detailed, "broad": gcm_broad},
-        "resolution_ceiling": {"detailed": ceiling_detailed, "broad": ceiling_broad},
+        "classifier_ceiling": {
+            "detailed": classifier_detailed, "broad": classifier_broad,
+            "meaning": "観測T/Pをそのまま分類器に通した値。フレームワーク全体の上限",
+        },
+        "resolution_ceiling": {
+            "detailed": ceiling_detailed, "broad": ceiling_broad,
+            "meaning": "観測をT21相当に粗視化して戻した値。T21のどのモデルも超えられない上限",
+        },
         "fraction_of_ceiling": {
             "detailed": gcm_detailed / ceiling_detailed if ceiling_detailed else None,
             "broad": gcm_broad / ceiling_broad if ceiling_broad else None,

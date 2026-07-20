@@ -46,6 +46,7 @@ PLANETS = {
     },
 }
 OFFICIAL_NPZ = ROOT / "outputs" / "v11_shukkai" / "climate_model_v11.npz"
+GRAVITY = 9.80665  # surf_0129 は地位ポテンシャル m²/s² なので標高[m]にこれを掛ける
 
 # PlaSim のスペクトル解像度 → ガウス格子（経度×緯度）
 RESOLUTIONS = {
@@ -168,13 +169,14 @@ def main() -> None:
         report["resolutions"][name] = entry
 
         if args.write:
-            # 0172 = 陸海マスク（0/1）、0129 = 地形高度（メートル。重力は掛けない）
+            # 0172 = 陸海マスク（0/1）、0129 = **地位ポテンシャル**（標高[m] × g）
             write_sra(output_dir / f"{args.planet}_{name}_surf_0172.sra",
                       land_grid.astype(float), width, height, 172)
             write_sra(output_dir / f"{args.planet}_{name}_surf_0129.sra",
-                      elev_grid, width, height, 129)
+                      elev_grid * GRAVITY, width, height, 129)
             entry["sra_written"] = True
             entry["elevation_max_m"] = float(elev_grid.max())
+            entry["geopotential_max_m2_s2"] = float(elev_grid.max() * GRAVITY)
 
     (output_dir / "resolution_diagnostics.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -196,12 +198,17 @@ def write_sra(path: Path, field: np.ndarray, width: int, height: int, code: int,
               date: int = 0) -> None:
     """PlaSim の surface .sra を書く。
 
-    書式は ExoPlaSim 同梱の `Example_surf_0129.sra` / `Example_surf_0172.sra` に
-    実測で合わせてある（2026-07-21）:
+    書式は ExoPlaSim 同梱の参照ファイルに実測で合わせてある（2026-07-21）:
       ヘッダ = 8整数 × `%12d`（1行96文字）
       本体   = 8値/行 × `%10.3f`（1行80文字）
-    単位: 0129（地形）は**メートル**。参照ファイルの最大値が 9576.8（地球）/
-    20000.0（Mountains例）であり、地位ポテンシャル（地球なら約86,000）ではない。
+
+    **単位（重要・2026-07-21に一度間違えた）**: 0129 は**地位ポテンシャル m²/s²**であり
+    メートルではない。呼び出し側で標高[m]×g を渡すこと。
+
+    判定の根拠は**モデル自身の出力**（同梱の Example_surf_0129.sra は最大9576.8で、
+    メートルとも読めてしまい誤判定の原因になった）:
+      内蔵地球ラン    の `sg` 最大 43517.7 m²/s² → /g = 4438 m（T21のチベットとして妥当）
+      自作地形ラン(誤) の `sg` 最大  4010.0 m²/s² → /g =  409 m（山が消えていた）
     """
     header = "".join(f"{value:12d}" for value in (code, 0, date, 0, width, height, 0, 0))
     lines = [header]
