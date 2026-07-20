@@ -244,53 +244,111 @@ def main() -> None:
     t_annual_obs = obs_t.mean(axis=0)
     p_annual_gcm = gcm_p_1deg.sum(axis=0)
     p_annual_obs = obs_p.sum(axis=0)
-    residuals = {}
-    for name, model_field, obs_field in (
-        ("temperature", t_annual_gcm, t_annual_obs), ("precipitation", p_annual_gcm, p_annual_obs)
-    ):
+    def residual_skill(model_field, obs_field):
         with np.errstate(invalid="ignore"):
             a = zonal_residual(model_field)[valid]
             b = zonal_residual(obs_field)[valid]
         good = np.isfinite(a) & np.isfinite(b)
-        residuals[name] = {
+        return {
             "spatial_correlation": float(np.corrcoef(a[good], b[good])[0, 1]),
             "rmse": float(np.sqrt(np.average((a[good] - b[good]) ** 2, weights=weights[valid][good]))),
         }
 
-    # 重点地域ゲート
-    broad_gcm = map_broad(gcm_class)
-    gate_results = []
-    for gate in REGION_GATES:
-        mask = valid & box_mask(gate["box"], lat2d, lon2d)
-        if not mask.any():
-            gate_results.append({**gate, "status": "no_cells"})
-            continue
-        expected = BROAD_CODES.index(gate["expect"])
-        share = float(weights[mask & (broad_gcm == expected)].sum() / weights[mask].sum() * 100.0)
-        gate_results.append({"name": gate["name"], "expect": gate["expect"],
-                             "share_pct": share, "pass": bool(share >= 50.0)})
+    residuals = {
+        "temperature": residual_skill(t_annual_gcm, t_annual_obs),
+        "precipitation": residual_skill(p_annual_gcm, p_annual_obs),
+    }
 
-    phase_results = []
-    for gate in PHASE_GATES:
-        mask = valid & box_mask(gate["box"], lat2d, lon2d)
-        if not mask.any():
-            phase_results.append({"name": gate["name"], "status": "no_cells"})
-            continue
-        peak, _ = peak_month(gcm_p_1deg, mask, weights)
-        low, high = gate["peak_month_range"]
-        ok_phase = (low <= peak <= high) if low <= high else (peak >= low or peak <= high)
-        phase_results.append({"name": gate["name"], "peak_month_0based": peak,
-                              "expected_range": gate["peak_month_range"], "pass": bool(ok_phase)})
+    # 撤退条件2の対照: v05手調整物理の決定論基礎場を同じ物差しで測る。
+    # 「GCMは基礎場の置き換えとして v05 を上回るか」が③の存在理由なので、
+    # この比較が無いと採否を判定できない。
+    baseline = None
+    base_path = REPO / "outputs" / "v11_physics_base_earth" / "base_earth_physics_deterministic.npz"
+    if base_path.exists():
+        with np.load(base_path) as z:
+            base_tm = np.asarray(z["Tm"], dtype=float)
+            base_pm = np.asarray(z["Pm"], dtype=float)
+        baseline = {
+            "source": str(base_path.relative_to(REPO)),
+            "temperature": residual_skill(base_tm.mean(axis=0), t_annual_obs),
+            "precipitation": residual_skill(base_pm.sum(axis=0), p_annual_obs),
+        }
+        base_detailed, base_broad, _ = score(base_tm, base_pm)
+        baseline["accuracy"] = {"detailed": base_detailed, "broad": base_broad}
 
-    wet = valid & box_mask(CONTRAST_GATE["wet_box"], lat2d, lon2d)
-    dry = valid & box_mask(CONTRAST_GATE["dry_box"], lat2d, lon2d)
-    contrast = None
-    if wet.any() and dry.any():
-        wet_p = float(np.average(p_annual_gcm[wet], weights=weights[wet]))
-        dry_p = float(np.average(p_annual_gcm[dry], weights=weights[dry]))
-        ratio = wet_p / max(dry_p, 1e-6)
-        contrast = {"name": CONTRAST_GATE["name"], "wet_mm": wet_p, "dry_mm": dry_p,
-                    "ratio": ratio, "pass": bool(ratio >= CONTRAST_GATE["min_ratio"])}
+    # --- ゲート評価 ---
+    # **ゲートは3系統で測る**（2026-07-21）: GCM / 解像度の天井場 / 観測そのまま。
+    # 天井場（=観測をT21相当に潰して戻したもの）が落とすゲートは **T21では原理的に
+    # 通せない**ので、GCMの失敗として数えるのは不当。この区別をしないと、格子より
+    # 細い特徴（幅3.5°のチリ多雨帯など）をモデルの責任にしてしまう。
+    ceiling_class = classify_koppen(ceil_t, np.maximum(ceil_p, 0.0), elevation, land, lat1d, **cls_kwargs)
+    obs_class = classify_koppen(np.nan_to_num(obs_t), np.maximum(np.nan_to_num(obs_p), 0.0),
+                                elevation, land, lat1d, **cls_kwargs)
+
+    def evaluate_gates(broad_field, precip_monthly, precip_annual):
+        regions, phases = [], []
+        for gate in REGION_GATES:
+            mask = valid & box_mask(gate["box"], lat2d, lon2d)
+            if not mask.any():
+                regions.append({"name": gate["name"], "status": "no_cells"})
+                continue
+            expected = BROAD_CODES.index(gate["expect"])
+            share = float(weights[mask & (broad_field == expected)].sum() / weights[mask].sum() * 100.0)
+            regions.append({"name": gate["name"], "expect": gate["expect"],
+                            "share_pct": share, "pass": bool(share >= 50.0)})
+        for gate in PHASE_GATES:
+            mask = valid & box_mask(gate["box"], lat2d, lon2d)
+            if not mask.any():
+                phases.append({"name": gate["name"], "status": "no_cells"})
+                continue
+            peak, _ = peak_month(precip_monthly, mask, weights)
+            low, high = gate["peak_month_range"]
+            ok_phase = (low <= peak <= high) if low <= high else (peak >= low or peak <= high)
+            phases.append({"name": gate["name"], "peak_month_0based": peak,
+                           "expected_range": gate["peak_month_range"], "pass": bool(ok_phase)})
+        wet = valid & box_mask(CONTRAST_GATE["wet_box"], lat2d, lon2d)
+        dry = valid & box_mask(CONTRAST_GATE["dry_box"], lat2d, lon2d)
+        contrast = None
+        if wet.any() and dry.any():
+            wet_p = float(np.average(precip_annual[wet], weights=weights[wet]))
+            dry_p = float(np.average(precip_annual[dry], weights=weights[dry]))
+            ratio = wet_p / max(dry_p, 1e-6)
+            contrast = {"name": CONTRAST_GATE["name"], "wet_mm": wet_p, "dry_mm": dry_p,
+                        "ratio": ratio, "pass": bool(ratio >= CONTRAST_GATE["min_ratio"])}
+        return regions, phases, contrast
+
+    gate_results, phase_results, contrast = evaluate_gates(
+        map_broad(gcm_class), gcm_p_1deg, p_annual_gcm)
+    ceil_regions, ceil_phases, ceil_contrast = evaluate_gates(
+        map_broad(ceiling_class), ceil_p, ceil_p.sum(axis=0))
+    obs_regions, obs_phases, obs_contrast = evaluate_gates(
+        map_broad(obs_class), np.nan_to_num(obs_p), np.nan_to_num(obs_p).sum(axis=0))
+
+    def attribute(gcm_gates, ceil_gates, obs_gates):
+        """各ゲートを「GCMの失点」か「T21では原理的に無理」かに分類する."""
+        out = []
+        for g, c, o in zip(gcm_gates, ceil_gates, obs_gates):
+            entry = dict(g)
+            entry["ceiling_pass"] = c.get("pass")
+            entry["observed_pass"] = o.get("pass")
+            if g.get("pass"):
+                entry["verdict"] = "pass"
+            elif c.get("pass") is False:
+                entry["verdict"] = "unfair_at_T21"  # 天井場でも落ちる = 解像度の限界
+            else:
+                entry["verdict"] = "gcm_failure"
+            out.append(entry)
+        return out
+
+    gate_results = attribute(gate_results, ceil_regions, obs_regions)
+    phase_results = attribute(phase_results, ceil_phases, obs_phases)
+    if contrast and ceil_contrast and obs_contrast:
+        contrast["ceiling_ratio"] = ceil_contrast["ratio"]
+        contrast["ceiling_pass"] = ceil_contrast["pass"]
+        contrast["observed_ratio"] = obs_contrast["ratio"]
+        contrast["verdict"] = ("pass" if contrast["pass"]
+                               else "unfair_at_T21" if not ceil_contrast["pass"]
+                               else "gcm_failure")
 
     summary = {
         "label": label,
@@ -311,6 +369,7 @@ def main() -> None:
         },
         "internal_variability_floor": {"detailed": floor_detailed, "broad": floor_broad},
         "zonal_residual_skill": residuals,
+        "v05_physics_baseline": baseline,
         "region_gates": gate_results,
         "phase_gates": phase_results,
         "contrast_gate": contrast,
