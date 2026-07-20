@@ -1,16 +1,23 @@
-"""地球コントロールラン（スピンアップ）— GCM検証の土台（2026-07-21）.
+"""地球ラン（スピンアップ）— GCM検証の土台（2026-07-21）.
 
-どの検証設計を採るにせよ「平衡に達した地球ラン」は必要になるので、設計確定を待たずに
-先に回しておく（no-regret な計算）。ExoPlaSim 内蔵の地球設定を使う。
+2モードある。**採点に使うのは minimal の方**（独立レビュー2026-07-21の設計助言）:
 
-**注意**: これは*コントロール*であって、v05物理やMLとの公平比較用ではない。
-公平比較には本プロジェクトの `data/processed/earth_geography_1deg.npz` を同じ経路で
-T21 に落とした地形が要る（未実施。独立レビューの設計助言待ち）。
+- `--mode control`: ExoPlaSim 内蔵の地球設定。境界条件を **15本** の .sra で受け取る
+  （地形・陸海に加え、粗度・氷河・森林・土壌保水・土壌気候値・アルベド気候値・
+  気候値SST・気候値海氷）。**観測をすべてもらえた場合の上限**を測るためのもの
+- `--mode minimal`: 地形と陸海マスクの **2本だけ**（出界ランと同じ条件）。他は既定値。
+  **採点はこちらで行う**
+
+**なぜ2つ要るか**: control の成績を「GCMの実力」として出界に持ち込むと、地球だけが
+観測由来の境界条件をもらう**訓練/配備非対称**になる。これは base_earth_physics.npz が
+HGB学習場だった問題（TAKEOVER_AUDIT 追記）と同型で、③はそれを構造的に解消するために
+始めた。**2つの差が非対称の大きさそのもの**なので、両方回して併記する。
 
 実行:
   wsl -d Ubuntu-24.04 -u root -- bash -lc \
     "export OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1; \
-     /opt/gcm/venv/bin/python /mnt/e/WORKSPACE/derle-climate/03_gcm_track/run_earth_spinup.py --years 30"
+     /opt/gcm/venv/bin/python /mnt/e/WORKSPACE/derle-climate/03_gcm_track/run_earth_spinup.py \
+       --mode minimal --years 30"
 """
 
 from __future__ import annotations
@@ -27,7 +34,9 @@ RUN_ROOT = Path("/opt/gcm/runs")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Earth control spinup for the GCM track")
+    parser = argparse.ArgumentParser(description="Earth spinup for the GCM track")
+    parser.add_argument("--mode", choices=("control", "minimal"), default="minimal",
+                        help="minimal=地形2本のみ（採点用・出界と同条件） / control=内蔵15本（上限測定用）")
     parser.add_argument("--years", type=int, default=30)
     parser.add_argument("--ncpus", type=int, default=8, help="T21の最適は8")
     parser.add_argument("--resolution", default="T21")
@@ -37,13 +46,21 @@ def main() -> None:
 
     started = time.perf_counter()
     WIN_OUTPUT.mkdir(parents=True, exist_ok=True)
-    summary_path = WIN_OUTPUT / "spinup_summary.json"
+    summary_path = WIN_OUTPUT / f"spinup_summary_{args.mode}.json"
     report: dict[str, object] = {
         "status": "started",
-        "purpose": "equilibrium Earth control run; foundation for whichever validation design is chosen",
+        "mode": args.mode,
+        "purpose": (
+            "scoring run: same boundary-condition budget as the Shukkai run (terrain only)"
+            if args.mode == "minimal"
+            else "upper bound: full observed boundary conditions, NOT comparable to Shukkai"
+        ),
         "config": {"years": args.years, "ncpus": args.ncpus,
                    "resolution": args.resolution, "layers": args.layers},
-        "caveat": "ExoPlaSim内蔵の地球地形。v05/MLとの公平比較には本プロジェクトの地形を使う別ランが要る",
+        "caveat": (
+            "controlは観測由来の境界条件15本を受け取るため、出界（2本）と非対称。"
+            "採点は minimal で行い、control は上限として併記するだけにすること"
+        ),
     }
 
     def flush(extra: dict[str, object] | None = None) -> None:
@@ -58,17 +75,33 @@ def main() -> None:
         import exoplasim as exo
         from netCDF4 import Dataset
 
-        workdir = RUN_ROOT / "earth_control"
+        workdir = RUN_ROOT / f"earth_{args.mode}"
         if args.fresh and workdir.exists():
             shutil.rmtree(workdir, ignore_errors=True)
 
         model = exo.Model(
-            workdir=str(workdir), modelname="EarthControl", ncpus=args.ncpus,
+            workdir=str(workdir), modelname=f"Earth{args.mode.capitalize()}", ncpus=args.ncpus,
             resolution=args.resolution, layers=args.layers,
             outputtype=".nc", crashtolerant=True,
         )
-        model.configure()
-        model.exportcfg(str(workdir / "earth_control.cfg"))
+        # 地球・出界で軌道の与え方を揃える（fixedorbit が無いと NFIXORB=0 のまま
+        # カレンダーから傾斜が算出され、出界側の 19.505° 指定と非対称になる）
+        common = {
+            "obliquity": 23.441, "eccentricity": 0.01675, "fixedorbit": True,
+            "aquaplanet": False, "seaice": True, "vegetation": 0,
+        }
+        if args.mode == "minimal":
+            # 出界ランと同じ境界条件予算にする: 地形と陸海マスクだけを与える。
+            # 内蔵の粗度・アルベド・森林・氷河・土壌・気候値SST/海氷は使わない。
+            topo = Path("/mnt/e/WORKSPACE/derle-climate/outputs/gcm_earth_input")
+            model.configure(
+                topomap=str(topo / f"earth_{args.resolution}_surf_0129.sra"),
+                landmap=str(topo / f"earth_{args.resolution}_surf_0172.sra"),
+                **common,
+            )
+        else:
+            model.configure(**common)
+        model.exportcfg(str(workdir / f"earth_{args.mode}.cfg"))
         run_started = time.perf_counter()
         model.run(years=args.years, crashifbroken=True)
         flush({"status": "ran", "run_seconds": time.perf_counter() - run_started})

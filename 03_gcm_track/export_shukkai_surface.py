@@ -32,9 +32,20 @@ from scipy.ndimage import label, zoom
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-GEOGRAPHY_1DEG = ROOT / "data" / "processed" / "shukkai_geography_1deg_inferred.npz"
+PLANETS = {
+    "shukkai": {
+        "geography": ROOT / "data" / "processed" / "shukkai_geography_1deg_inferred.npz",
+        "output": ROOT / "outputs" / "gcm_shukkai",
+    },
+    # 地球も**同じ経路**で .sra 化する。ExoPlaSim内蔵の地球（観測由来の境界条件15本つき）
+    # ではなく、本プロジェクトの地形から作った2本だけを与えることで、出界ランと
+    # 境界条件の予算を揃える（独立レビュー2026-07-21の「Earth-minimal」設計）。
+    "earth": {
+        "geography": ROOT / "data" / "processed" / "earth_geography_1deg.npz",
+        "output": ROOT / "outputs" / "gcm_earth_input",
+    },
+}
 OFFICIAL_NPZ = ROOT / "outputs" / "v11_shukkai" / "climate_model_v11.npz"
-OUTPUT_DIR = ROOT / "outputs" / "gcm_shukkai"
 
 # PlaSim のスペクトル解像度 → ガウス格子（経度×緯度）
 RESOLUTIONS = {
@@ -95,31 +106,38 @@ def strait_diagnostics(sea_mask: np.ndarray, land_mask: np.ndarray) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Shukkai terrain -> ExoPlaSim input + resolution diagnostics")
+    parser = argparse.ArgumentParser(description="Terrain -> ExoPlaSim input + resolution diagnostics")
+    parser.add_argument("--planet", choices=tuple(PLANETS), default="shukkai")
     parser.add_argument("--write", action="store_true", help=".sra を書き出す（既定は診断のみ）")
     parser.add_argument("--resolutions", nargs="+", default=list(RESOLUTIONS))
     args = parser.parse_args()
 
-    with np.load(GEOGRAPHY_1DEG) as z:
+    planet = PLANETS[args.planet]
+    output_dir = planet["output"]
+
+    with np.load(planet["geography"]) as z:
         land = np.asarray(z["land"]).astype(bool)
         elevation = np.asarray(z["elev"], dtype=float)
         lat1d = np.asarray(z["lat"], dtype=float)
         lon1d = np.asarray(z["lon"], dtype=float)
 
-    with np.load(OFFICIAL_NPZ) as z:
-        deladua = {
-            scenario: np.asarray(z[f"deladua_sea_{scenario}"]).astype(bool)
-            for scenario in SCENARIOS
-        }
+    deladua: dict[str, np.ndarray] = {}
+    if args.planet == "shukkai":
+        with np.load(OFFICIAL_NPZ) as z:
+            deladua = {
+                scenario: np.asarray(z[f"deladua_sea_{scenario}"]).astype(bool)
+                for scenario in SCENARIOS
+            }
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, object] = {
+        "planet": args.planet,
         "purpose": (
-            "Resolution suitability diagnostic before committing to a bathymetry scenario. "
-            "If the Deladua narrow sea does not survive regridding, fixing one scenario "
-            "before the GCM step would be fixing a difference the GCM cannot resolve."
+            "Resolution suitability diagnostic and ExoPlaSim surface input generation. "
+            "For Earth this produces the 'Earth-minimal' terrain (2 .sra files only) so the "
+            "Earth run gets the same boundary-condition budget as the Shukkai run."
         ),
-        "source_grid": {"shape": list(land.shape), "note": "1-degree inferred geography"},
+        "source_grid": {"shape": list(land.shape), "source": str(planet["geography"].relative_to(ROOT))},
         "reference_1deg": {
             "land_fraction_pct": float(land.mean() * 100.0),
             "deladua": {
@@ -151,20 +169,26 @@ def main() -> None:
 
         if args.write:
             # 0172 = 陸海マスク（0/1）、0129 = 地形高度（メートル。重力は掛けない）
-            write_sra(OUTPUT_DIR / f"shukkai_{name}_surf_0172.sra", land_grid.astype(float), width, height, 172)
-            write_sra(OUTPUT_DIR / f"shukkai_{name}_surf_0129.sra", elev_grid, width, height, 129)
+            write_sra(output_dir / f"{args.planet}_{name}_surf_0172.sra",
+                      land_grid.astype(float), width, height, 172)
+            write_sra(output_dir / f"{args.planet}_{name}_surf_0129.sra",
+                      elev_grid, width, height, 129)
             entry["sra_written"] = True
             entry["elevation_max_m"] = float(elev_grid.max())
 
-    (OUTPUT_DIR / "resolution_diagnostics.json").write_text(
+    (output_dir / "resolution_diagnostics.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     for name, entry in report["resolutions"].items():
-        line = {"resolution": name, "cell_deg": entry["cell_degrees"],
+        line = {"planet": args.planet, "resolution": name, "cell_deg": entry["cell_degrees"],
                 "land_pct": round(entry["land_fraction_pct"], 1)}
         for scenario, diag in entry["deladua"].items():
-            line[scenario] = f"{diag['water_cells']}cells/w{diag['median_row_width_cells']:.0f}" \
-                             f"{'' if diag['survives'] else ' LOST'}"
+            # 連結成分も出す: T21では狭海が分断されるため「セル数だけ」では読み違える
+            line[scenario] = (
+                f"{diag['water_cells']}cells/w{diag['median_row_width_cells']:.0f}"
+                f"/parts{diag['connected_components']}"
+                f"{'' if diag['survives'] else ' LOST'}"
+            )
         print(json.dumps(line, ensure_ascii=False), flush=True)
 
 

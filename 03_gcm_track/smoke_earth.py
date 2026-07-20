@@ -75,6 +75,9 @@ def main() -> None:
             flux=1367.0,
             eccentricity=0.01675,
             obliquity=23.441,
+            # fixedorbit=True が無いと NFIXORB=0 のまま Berger 軌道計算に落ち、
+            # Year AD=2000000000 から傾斜0・離心率0が算出される（2026-07-21に実際に踏んだ）
+            fixedorbit=True,
             rotationperiod=1.0,
             radius=1.0,
             gravity=9.80665,
@@ -104,10 +107,13 @@ def main() -> None:
                 lat = np.asarray(ds.variables["lat"][:], dtype=float)
                 weights = np.cos(np.radians(lat))[:, None]
                 stats: dict[str, object] = {}
+                # 単位に注意（2026-07-21の独立レビュー指摘）:
+                #   pyburn の pr は **m/s**。mm/年 にするには ×86400×(暦日数)×1000。
+                #   PlaSim の暦は **360日**（calmod.f90 n_days_per_year=360）。365で割ると1.4%ずれる
                 for key, scale, offset, name in (
                     ("tas", 1.0, -273.15, "surface_air_temperature_c"),
                     ("ts", 1.0, -273.15, "surface_temperature_c"),
-                    ("pr", 86400.0 * 365.0, 0.0, "precipitation_mm_per_year"),
+                    ("pr", 86400.0 * 360.0 * 1000.0, 0.0, "precipitation_mm_per_year"),
                 ):
                     if key not in ds.variables:
                         continue
