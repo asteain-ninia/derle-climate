@@ -150,8 +150,11 @@ def main() -> None:
         report["resolutions"][name] = entry
 
         if args.write:
+            # 0172 = 陸海マスク（0/1）、0129 = 地形高度（メートル。重力は掛けない）
             write_sra(OUTPUT_DIR / f"shukkai_{name}_surf_0172.sra", land_grid.astype(float), width, height, 172)
-            write_sra(OUTPUT_DIR / f"shukkai_{name}_surf_0129.sra", elev_grid * 9.80665, width, height, 129)
+            write_sra(OUTPUT_DIR / f"shukkai_{name}_surf_0129.sra", elev_grid, width, height, 129)
+            entry["sra_written"] = True
+            entry["elevation_max_m"] = float(elev_grid.max())
 
     (OUTPUT_DIR / "resolution_diagnostics.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -165,14 +168,22 @@ def main() -> None:
         print(json.dumps(line, ensure_ascii=False), flush=True)
 
 
-def write_sra(path: Path, field: np.ndarray, width: int, height: int, code: int) -> None:
-    """PlaSim の surface .sra（ヘッダ8整数＋本体、Fortran自由形式）."""
-    header = f"{code:10d}{0:10d}{0:10d}{0:10d}{width:10d}{height:10d}{0:10d}{0:10d}"
+def write_sra(path: Path, field: np.ndarray, width: int, height: int, code: int,
+              date: int = 0) -> None:
+    """PlaSim の surface .sra を書く。
+
+    書式は ExoPlaSim 同梱の `Example_surf_0129.sra` / `Example_surf_0172.sra` に
+    実測で合わせてある（2026-07-21）:
+      ヘッダ = 8整数 × `%12d`（1行96文字）
+      本体   = 8値/行 × `%10.3f`（1行80文字）
+    単位: 0129（地形）は**メートル**。参照ファイルの最大値が 9576.8（地球）/
+    20000.0（Mountains例）であり、地位ポテンシャル（地球なら約86,000）ではない。
+    """
+    header = "".join(f"{value:12d}" for value in (code, 0, date, 0, width, height, 0, 0))
     lines = [header]
-    flat = field.ravel()
+    flat = np.asarray(field, dtype=float).ravel()
     for start in range(0, flat.size, 8):
-        chunk = flat[start : start + 8]
-        lines.append("".join(f"{value:16.6e}" for value in chunk))
+        lines.append("".join(f"{value:10.3f}" for value in flat[start : start + 8]))
     path.write_text("\n".join(lines) + "\n", encoding="ascii")
 
 
