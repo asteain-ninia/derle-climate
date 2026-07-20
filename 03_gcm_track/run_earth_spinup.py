@@ -129,7 +129,11 @@ def main() -> None:
             drift = (tail[-1] - tail[0]) / max(len(tail) - 1, 1)
             report["last10_mean_c"] = float(sum(tail) / len(tail))
             report["last10_drift_c_per_year"] = float(drift)
-            report["equilibrium_reached"] = bool(abs(drift) < 0.02)
+            # 平衡規準は **0.02 K/10年 = 0.002 K/年**（独立レビュー2026-07-21）。
+            # 初版は 0.02 K/年 と10倍緩く、まだ冷え続けているランを「平衡」と判定していた。
+            report["drift_c_per_decade"] = float(drift * 10.0)
+            report["equilibrium_reached"] = bool(abs(drift * 10.0) < 0.02)
+            report["equilibrium_criterion"] = "|dT/dt| < 0.02 K/decade"
         flush({"status": "ok"})
         print(json.dumps({k: v for k, v in report.items() if k != "annual_series"},
                          ensure_ascii=False, indent=2))
