@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -200,3 +201,29 @@ def majority_class(neighbor_classes: np.ndarray, class_count: int) -> np.ndarray
     counts = np.zeros((n_query, class_count), dtype=np.int32)
     np.add.at(counts, (np.arange(n_query)[:, None], neighbor_classes), 1)
     return counts.argmax(axis=1).astype(np.int16)
+
+
+def load_analog_regions(path: Path) -> list[dict]:
+    """config/earth_analog_regions.json の順序付き地名ボックスを読む."""
+    return json.loads(path.read_text(encoding="utf-8"))["regions"]
+
+
+def resolve_region_indices(lat: np.ndarray, lon: np.ndarray, regions: list[dict]) -> np.ndarray:
+    """lat/lon（同形の配列）→ 最初に合致した地名ボックスのindex。非有限や圏外は -1.
+
+    リスト順が優先順位（特殊→一般）。box = [lon_min, lon_max, lat_min, lat_max]。
+    """
+    lat = np.asarray(lat, dtype=float)
+    lon = np.asarray(lon, dtype=float)
+    result = np.full(lat.shape, -1, dtype=np.int16)
+    unassigned = np.isfinite(lat) & np.isfinite(lon)
+    for index, region in enumerate(regions):
+        lon_min, lon_max, lat_min, lat_max = region["box"]
+        hit = (
+            unassigned
+            & (lon >= lon_min) & (lon <= lon_max)
+            & (lat >= lat_min) & (lat <= lat_max)
+        )
+        result[hit] = index
+        unassigned &= ~hit
+    return result
