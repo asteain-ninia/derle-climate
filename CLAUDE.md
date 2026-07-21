@@ -53,7 +53,11 @@
 
 - 物理エンジンは v05 → v10 → v11 の3段 exec 連鎖で注入される
   （`02_current_models/v05_shukkai/simulate_climate_v05.py` が本体）。
-  区切りコメントの編集は4系統を連鎖崩壊させる
+  区切りコメントの編集は4系統を連鎖崩壊させる。
+  **バージョン番号の正確な対応は `docs/VERSION_LINEAGE.md`**（2026-07-21調査）。
+  要点: v06〜v09 は v10 の**祖先ではなく兄弟**／v10 は**成果物は棄却・プリミティブは
+  現役**／**「純物理」を「v05手調整物理」と呼ぶのは誤り**（気温は
+  `temperature_v10` ＝**地球観測への線形回帰**で、手調整なのは降水・循環側だけ）
 - `02_current_models/v11_earth/models/base_earth_physics.npz` の再生成は
   `scripts/generate_base_earth_physics.py`（既定は照合のみ・上書きしない）。
   **この「基礎場」は決定論物理ではなく、地球観測に学習した HGB の経度5fold OOF

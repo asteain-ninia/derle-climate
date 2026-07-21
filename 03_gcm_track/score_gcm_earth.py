@@ -259,9 +259,16 @@ def main() -> None:
         "precipitation": residual_skill(p_annual_gcm, p_annual_obs),
     }
 
-    # 撤退条件2の対照: v05手調整物理の決定論基礎場を同じ物差しで測る。
-    # 「GCMは基礎場の置き換えとして v05 を上回るか」が③の存在理由なので、
-    # この比較が無いと採否を判定できない。
+    # 撤退条件2の対照: simulate_core_v10 の決定論基礎場を同じ物差しで測る。
+    #
+    # **呼称に注意（2026-07-21訂正、docs/VERSION_LINEAGE.md 参照）**:
+    # かつてこれを「v05手調整物理」と呼んでいたが二重に誤り。
+    #   - 気温は v05 のものではなく `temperature_v10`（simulate 直前に差し替えられる）
+    #   - しかも手調整ではなく **地球観測1991-2020への線形回帰**
+    # したがって:
+    #   降水の比較は公平（v05の手調整ソルバ vs GCM）
+    #   気温の比較は**不公平**（Earthにフィット済みの回帰 vs ゼロショット物理）
+    # 採否判定では降水側だけを条件2として使うこと。
     baseline = None
     base_path = REPO / "outputs" / "v11_physics_base_earth" / "base_earth_physics_deterministic.npz"
     if base_path.exists():
@@ -270,6 +277,11 @@ def main() -> None:
             base_pm = np.asarray(z["Pm"], dtype=float)
         baseline = {
             "source": str(base_path.relative_to(REPO)),
+            "what_it_is": (
+                "simulate_core_v10 = v05手調整の循環/降水ソルバ + temperature_v10"
+                "（地球観測1991-2020への線形回帰）。降水の比較は公平、気温の比較は"
+                "Earthフィット済み回帰 vs ゼロショット物理なので不公平。"
+            ),
             "temperature": residual_skill(base_tm.mean(axis=0), t_annual_obs),
             "precipitation": residual_skill(base_pm.sum(axis=0), p_annual_obs),
         }
@@ -369,7 +381,7 @@ def main() -> None:
         },
         "internal_variability_floor": {"detailed": floor_detailed, "broad": floor_broad},
         "zonal_residual_skill": residuals,
-        "v05_physics_baseline": baseline,
+        "simulate_core_v10_baseline": baseline,
         "region_gates": gate_results,
         "phase_gates": phase_results,
         "contrast_gate": contrast,
