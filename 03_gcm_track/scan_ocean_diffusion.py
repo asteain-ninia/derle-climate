@@ -57,6 +57,10 @@ def main() -> None:
     parser.add_argument("--resolution", default="T21")
     parser.add_argument("--layers", type=int, default=10)
     parser.add_argument("--no-restart", action="store_true", help="平衡状態から始めずゼロから")
+    parser.add_argument("--timestep", type=float, default=None,
+                        help="時間刻み[分]。既定45。**混合層を浅くすると熱容量が減って"
+                             "応答が速くなるため、45分のままだと発散する**"
+                             "（2026-07-21: mldepth=20 が1年目で停止）")
     args = parser.parse_args()
 
     tag = "off" if args.hdiffk <= 0 else f"{args.hdiffk:.0e}".replace("+", "")
@@ -90,10 +94,14 @@ def main() -> None:
         import exoplasim as exo
         from netCDF4 import Dataset
 
-        # 混合層深度を変えると熱容量が変わるので、既存リスタートからは継げない
-        # （継ぐと初期ショックが出る）。深度を変える場合は平衡済みからの継続を切る。
-        if args.mldepth is not None:
-            args.no_restart = True
+        # **リスタートは切らないこと**（2026-07-21の失敗から）。
+        # 「深さを変えたら熱容量が変わるので継げない」と考えて冷スタートにしたところ、
+        # mldepth 20m/30m とも **同じ模擬日付 15-Dec（年1の冬）で停止**した。
+        # 時間刻みを半減しても同じ日付で止まるのでCFL不安定ではなく、
+        # 「冷スタート＋海洋拡散ON」で冬の海氷生成時に壊れるのが原因と見られる
+        # （動いた実績のあるランはすべて平衡状態からのリスタート）。
+        # PlaSim のリスタートは海洋の**温度場**を保持するので、深さを変えても
+        # 状態としては有効。過渡は出るが、冷スタートで落ちるよりはるかに良い。
         workdir = RUN_ROOT / f"earth_{label}"
         if workdir.exists():
             shutil.rmtree(workdir, ignore_errors=True)
@@ -118,6 +126,9 @@ def main() -> None:
         if args.mldepth is not None:
             kwargs["mldepth"] = args.mldepth
             report["mldepth_m"] = args.mldepth
+        if args.timestep is not None:
+            kwargs["timestep"] = args.timestep
+            report["timestep_minutes"] = args.timestep
         if not args.no_restart:
             restart = find_restart(BASE_RUN)
             if restart:
