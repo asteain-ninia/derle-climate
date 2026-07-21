@@ -16,17 +16,15 @@ export OMPI_ALLOW_RUN_AS_ROOT=1
 export OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
 export OMPI_MCA_mpi_yield_when_idle=1   # ビジーウェイトを止める
 
+# **逐次実行**にする。並列にすると、前段のジョブが生き残ったまま次を足してしまう
+# 事故（プロセス9個・負荷31）が起きた。1ケース30年で約40分、3件で約2時間。
+# 待ち時間は伸びるが、WSLごと落ちて全部やり直すよりはるかに速い。
 for K in 1e3 1e4 5e4; do
-  echo "=== launching hdiffk=${K} (ncpus=${NCPUS}) ==="
+  echo "=== hdiffk=${K} (ncpus=${NCPUS}) started at $(date -u +%H:%M:%S) ==="
   "${PY}" "${REPO}/03_gcm_track/scan_ocean_diffusion.py" \
       --hdiffk "${K}" --years "${YEARS}" --ncpus "${NCPUS}" \
-      > "/tmp/scan_${K}.log" 2>&1 &
-  sleep 30   # コンパイル・初期化の衝突を避ける
+      > "/tmp/scan_${K}.log" 2>&1
+  echo "--- ${K} done: $(tail -1 "/tmp/scan_${K}.log") ---"
 done
 
-wait
 echo "=== all scans finished ==="
-for K in 1e3 1e4 5e4; do
-  echo "--- ${K} ---"
-  tail -2 "/tmp/scan_${K}.log"
-done
