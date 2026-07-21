@@ -42,6 +42,10 @@ def main() -> None:
     parser.add_argument("--resolution", default="T21")
     parser.add_argument("--layers", type=int, default=10)
     parser.add_argument("--fresh", action="store_true", help="既存の作業ディレクトリを消してから開始")
+    parser.add_argument("--resume", action="store_true",
+                        help="同じ作業ディレクトリの最終リスタートから続きを回す。"
+                             "**セッション断で中断したランの復旧用**（1年ごとにリスタートを"
+                             "書いているので、失うのは最大1年ぶん）")
     parser.add_argument("--hdiffk", type=float, default=1.0e4,
                         help="海洋水平熱拡散係数 m^2/s（0で無効）。既定1e4は地球スキャンで決めた値。"
                              "**出界へはこの値をそのまま持ち込むこと**（再調整は地域フィット）")
@@ -96,6 +100,18 @@ def main() -> None:
         workdir = RUN_ROOT / f"earth_{args.mode}{args.suffix}"
         if args.fresh and workdir.exists():
             shutil.rmtree(workdir, ignore_errors=True)
+        resume_from = None
+        if args.resume:
+            rests = sorted(workdir.glob("MOST_REST.*"))
+            if not rests:
+                raise SystemExit(f"{workdir} にリスタートがない。--resume は使えない")
+            resume_from = str(rests[-1])
+            done = len(sorted(workdir.glob("MOST.*.nc")))
+            report["resumed_from"] = resume_from
+            report["years_already_done"] = done
+            args.years = max(args.years - done, 1)
+            print(json.dumps({"resuming": resume_from, "already_done": done,
+                              "remaining_years": args.years}, ensure_ascii=False), flush=True)
 
         model = exo.Model(
             workdir=str(workdir), modelname=f"Earth{args.mode.capitalize()}{args.suffix}",
@@ -128,6 +144,8 @@ def main() -> None:
                 "HDIFFK@oceanmod_namelist": f"{args.hdiffk:.6e}",
             }
             report["hdiffk_m2_s"] = args.hdiffk
+        if resume_from:
+            common["restartfile"] = resume_from
         if args.mode == "minimal":
             # 出界ランと同じ境界条件予算にする: 地形と陸海マスクだけを与える。
             # 内蔵の粗度・アルベド・森林・氷河・土壌・気候値SST/海氷は使わない。
