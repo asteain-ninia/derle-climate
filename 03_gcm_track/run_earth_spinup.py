@@ -46,6 +46,11 @@ def main() -> None:
                         help="海洋水平熱拡散係数 m^2/s（0で無効）。既定1e4は地球スキャンで決めた値。"
                              "**出界へはこの値をそのまま持ち込むこと**（再調整は地域フィット）")
     parser.add_argument("--suffix", default="", help="作業ディレクトリ名の接尾辞")
+    parser.add_argument("--nfluko", type=int, default=0, choices=(0, 1, 2),
+                        help="フラックス補正。**0以外は診断専用で配備禁止**。"
+                             "2=気候値SSTへのNewton緩和。`--mode control` と組み合わせて"
+                             "『スラブ海洋が完全情報下で到達できる天井』を実測するために使う"
+                             "（解像度の天井と同じ論法）。出界には観測が無いので転用不可")
     parser.add_argument("--timestep", type=float, default=None,
                         help="時間刻み[分]。未指定なら解像度から決める（T21=45, T42=22.5, T63=15）。"
                              "**ExoPlaSimは解像度を上げても既定45分のまま**なので明示が必要")
@@ -105,6 +110,16 @@ def main() -> None:
             "timestep": timestep,
         }
         report["timestep_minutes"] = timestep
+        if args.nfluko:
+            if args.mode != "control":
+                raise SystemExit("--nfluko は観測気候値を要するので --mode control でのみ使える")
+            common.setdefault("otherargs", {})
+            common["otherargs"]["NFLUKO@oceanmod_namelist"] = str(args.nfluko)
+            report["nfluko"] = args.nfluko
+            report["diagnostic_only"] = (
+                "フラックス補正は観測SSTへ寄せる仕組み。出界に観測は無いので配備禁止。"
+                "この結果は『スラブ海洋の天井』の実測としてのみ使う"
+            )
         if args.hdiffk > 0:
             # 海洋水平熱拡散。地球スキャン（outputs/gcm_ocean_scan）で決めた全球スカラー。
             # ON/OFF が冬雨型ゲート 0/5→4/5 を決め、値の大小はほぼ効かなかった。

@@ -57,6 +57,11 @@ def main() -> None:
     parser.add_argument("--resolution", default="T21")
     parser.add_argument("--layers", type=int, default=10)
     parser.add_argument("--no-restart", action="store_true", help="平衡状態から始めずゼロから")
+    parser.add_argument("--restart-from", default=None,
+                        help="リスタート元のランのディレクトリ（既定は earth_minimal）。"
+                             "**ヒステリシス検査に使う**: 全ケースが無輸送平衡（＝北大西洋が"
+                             "最も凍った状態）からの継続なので、暖側から入ると別解に落ち着く"
+                             "可能性がある。西欧の失点が『原理的限界』か『初期値依存』かを分ける")
     parser.add_argument("--timestep", type=float, default=None,
                         help="時間刻み[分]。既定45。**混合層を浅くすると熱容量が減って"
                              "応答が速くなるため、45分のままだと発散する**"
@@ -67,6 +72,8 @@ def main() -> None:
     label = f"hdiffk_{tag}"
     if args.mldepth is not None:
         label += f"_mld{int(args.mldepth)}"
+    if args.restart_from:
+        label += "_warmstart"
     started = time.perf_counter()
     WIN_OUTPUT.mkdir(parents=True, exist_ok=True)
     summary_path = WIN_OUTPUT / f"{label}.json"
@@ -130,7 +137,8 @@ def main() -> None:
             kwargs["timestep"] = args.timestep
             report["timestep_minutes"] = args.timestep
         if not args.no_restart:
-            restart = find_restart(BASE_RUN)
+            source = Path(args.restart_from) if args.restart_from else BASE_RUN
+            restart = find_restart(source)
             if restart:
                 kwargs["restartfile"] = restart
                 report["restart_from"] = restart
