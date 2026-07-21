@@ -46,7 +46,16 @@ def main() -> None:
                         help="海洋水平熱拡散係数 m^2/s（0で無効）。既定1e4は地球スキャンで決めた値。"
                              "**出界へはこの値をそのまま持ち込むこと**（再調整は地域フィット）")
     parser.add_argument("--suffix", default="", help="作業ディレクトリ名の接尾辞")
+    parser.add_argument("--timestep", type=float, default=None,
+                        help="時間刻み[分]。未指定なら解像度から決める（T21=45, T42=22.5, T63=15）。"
+                             "**ExoPlaSimは解像度を上げても既定45分のまま**なので明示が必要")
     args = parser.parse_args()
+
+    # CFL条件: 格子間隔が半分になれば時間刻みも半分。ExoPlaSim は解像度を変えても
+    # MPSTEP=45分のままなので、T42 を既定のまま回すと4年目で数値発散する
+    # （2026-07-21に実際に踏んだ: 最上層気温が −105〜−120°C の非物理値になって停止）。
+    default_timestep = {"T21": 45.0, "T42": 22.5, "T63": 15.0}
+    timestep = args.timestep or default_timestep.get(args.resolution, 45.0)
 
     started = time.perf_counter()
     WIN_OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -93,7 +102,9 @@ def main() -> None:
         common = {
             "obliquity": 23.441, "eccentricity": 0.01675, "fixedorbit": True,
             "aquaplanet": False, "seaice": True, "vegetation": 0,
+            "timestep": timestep,
         }
+        report["timestep_minutes"] = timestep
         if args.hdiffk > 0:
             # 海洋水平熱拡散。地球スキャン（outputs/gcm_ocean_scan）で決めた全球スカラー。
             # ON/OFF が冬雨型ゲート 0/5→4/5 を決め、値の大小はほぼ効かなかった。
