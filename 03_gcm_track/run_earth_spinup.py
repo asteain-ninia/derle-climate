@@ -42,6 +42,10 @@ def main() -> None:
     parser.add_argument("--resolution", default="T21")
     parser.add_argument("--layers", type=int, default=10)
     parser.add_argument("--fresh", action="store_true", help="既存の作業ディレクトリを消してから開始")
+    parser.add_argument("--hdiffk", type=float, default=1.0e4,
+                        help="海洋水平熱拡散係数 m^2/s（0で無効）。既定1e4は地球スキャンで決めた値。"
+                             "**出界へはこの値をそのまま持ち込むこと**（再調整は地域フィット）")
+    parser.add_argument("--suffix", default="", help="作業ディレクトリ名の接尾辞")
     args = parser.parse_args()
 
     started = time.perf_counter()
@@ -75,13 +79,13 @@ def main() -> None:
         import exoplasim as exo
         from netCDF4 import Dataset
 
-        workdir = RUN_ROOT / f"earth_{args.mode}"
+        workdir = RUN_ROOT / f"earth_{args.mode}{args.suffix}"
         if args.fresh and workdir.exists():
             shutil.rmtree(workdir, ignore_errors=True)
 
         model = exo.Model(
-            workdir=str(workdir), modelname=f"Earth{args.mode.capitalize()}", ncpus=args.ncpus,
-            resolution=args.resolution, layers=args.layers,
+            workdir=str(workdir), modelname=f"Earth{args.mode.capitalize()}{args.suffix}",
+            ncpus=args.ncpus, resolution=args.resolution, layers=args.layers,
             outputtype=".nc", crashtolerant=True,
         )
         # 地球・出界で軌道の与え方を揃える（fixedorbit が無いと NFIXORB=0 のまま
@@ -90,6 +94,14 @@ def main() -> None:
             "obliquity": 23.441, "eccentricity": 0.01675, "fixedorbit": True,
             "aquaplanet": False, "seaice": True, "vegetation": 0,
         }
+        if args.hdiffk > 0:
+            # 海洋水平熱拡散。地球スキャン（outputs/gcm_ocean_scan）で決めた全球スカラー。
+            # ON/OFF が冬雨型ゲート 0/5→4/5 を決め、値の大小はほぼ効かなかった。
+            common["otherargs"] = {
+                "NHDIFF@oceanmod_namelist": "1",
+                "HDIFFK@oceanmod_namelist": f"{args.hdiffk:.6e}",
+            }
+            report["hdiffk_m2_s"] = args.hdiffk
         if args.mode == "minimal":
             # 出界ランと同じ境界条件予算にする: 地形と陸海マスクだけを与える。
             # 内蔵の粗度・アルベド・森林・氷河・土壌・気候値SST/海氷は使わない。
