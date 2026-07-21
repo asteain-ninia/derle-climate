@@ -164,7 +164,8 @@ def main() -> None:
 
         # 年ごとの全球平均気温 → 平衡到達の判定材料
         series = []
-        for path in sorted(workdir.glob("MOST.*.nc")):
+        # 時系列順に読む（--resume で番号が0から振り直されるため名前順は誤り）
+        for path in sorted(workdir.glob("MOST.*.nc"), key=lambda p: p.stat().st_mtime):
             try:
                 with Dataset(path) as ds:
                     if "tas" not in ds.variables:

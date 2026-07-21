@@ -47,7 +47,7 @@ def main() -> None:
 
     from netCDF4 import Dataset
     from PIL import Image
-    from score_gcm_earth import regrid_to_1deg
+    from score_gcm_earth import regrid_to_1deg, run_outputs
     from shukkai_climate.emulator_v11 import classify_koppen
     from shukkai_climate.evaluation import (
         BROAD_CODES, MODEL_CODES, area_weights, classification_metrics,
@@ -55,7 +55,7 @@ def main() -> None:
     )
 
     run_dir = Path(args.run_dir)
-    files = sorted(run_dir.glob("MOST.*.nc"))[-args.last_years:]
+    files = run_outputs(run_dir)[-args.last_years:]
     monthly_t, monthly_p = [], []
     for path in files:
         with Dataset(path) as ds:

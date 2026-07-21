@@ -151,7 +151,7 @@ def main() -> None:
         flush({"status": "ran", "run_seconds": time.perf_counter() - run_started})
 
         series = []
-        for path in sorted(workdir.glob("MOST.*.nc")):
+        for path in sorted(workdir.glob("MOST.*.nc"), key=lambda p: p.stat().st_mtime):
             try:
                 with Dataset(path) as ds:
                     if "tas" not in ds.variables:

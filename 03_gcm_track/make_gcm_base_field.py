@@ -58,9 +58,9 @@ def main() -> None:
         )
 
     from netCDF4 import Dataset
-    from score_gcm_earth import regrid_to_1deg
+    from score_gcm_earth import regrid_to_1deg, run_outputs
 
-    files = sorted(run_dir.glob("MOST.*.nc"))[-args.last_years:]
+    files = run_outputs(run_dir)[-args.last_years:]
     if not files:
         raise SystemExit(f"{run_dir} に MOST.*.nc がない")
     monthly_t, monthly_p = [], []

@@ -64,6 +64,18 @@ CONTRAST_GATE = {
 }
 
 
+def run_outputs(run_dir: Path) -> list[Path]:
+    """ランの年次出力を**時系列順**で返す.
+
+    **名前順で並べてはいけない**（2026-07-21に踏んだ）。`--resume` で再開すると
+    ExoPlaSim は出力番号を 00000 から振り直すため、ディレクトリ内には
+    「新しい年（小さい番号）」と「古い年（大きい番号）」が混在する。
+    名前順に取ると `[-N:]` が**古い年**を拾って採点が静かに間違う。
+    更新時刻順なら通常ランでも再開ランでも正しい年代順になる。
+    """
+    return sorted(Path(run_dir).glob("MOST.*.nc"), key=lambda p: p.stat().st_mtime)
+
+
 def box_mask(box, lat2d, lon2d):
     lon_min, lon_max, lat_min, lat_max = box
     return (lon2d >= lon_min) & (lon2d <= lon_max) & (lat2d >= lat_min) & (lat2d <= lat_max)
@@ -143,7 +155,7 @@ def main() -> None:
 
     run_dir = Path(args.run_dir)
     label = args.label or run_dir.name
-    files = sorted(run_dir.glob("MOST.*.nc"))
+    files = run_outputs(run_dir)
     if not files:
         raise SystemExit(f"{run_dir} に MOST.*.nc がない")
     files = files[-args.last_years:]
