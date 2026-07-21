@@ -48,6 +48,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Scan ocean horizontal heat diffusion on Earth")
     parser.add_argument("--hdiffk", type=float, required=True,
                         help="水平拡散係数 m^2/s（0 を渡すと nhdiff=0 = 熱輸送なし）")
+    parser.add_argument("--mldepth", type=float, default=None,
+                        help="混合層深度[m]（既定50）。**全球スカラー**なので規約適合。"
+                             "モンスーン位相の遅れ（約3ヶ月）はスラブの熱慣性が疑わしく、"
+                             "浅くすると応答が速くなるはず")
     parser.add_argument("--years", type=int, default=30)
     parser.add_argument("--ncpus", type=int, default=8)
     parser.add_argument("--resolution", default="T21")
@@ -57,6 +61,8 @@ def main() -> None:
 
     tag = "off" if args.hdiffk <= 0 else f"{args.hdiffk:.0e}".replace("+", "")
     label = f"hdiffk_{tag}"
+    if args.mldepth is not None:
+        label += f"_mld{int(args.mldepth)}"
     started = time.perf_counter()
     WIN_OUTPUT.mkdir(parents=True, exist_ok=True)
     summary_path = WIN_OUTPUT / f"{label}.json"
@@ -84,6 +90,10 @@ def main() -> None:
         import exoplasim as exo
         from netCDF4 import Dataset
 
+        # 混合層深度を変えると熱容量が変わるので、既存リスタートからは継げない
+        # （継ぐと初期ショックが出る）。深度を変える場合は平衡済みからの継続を切る。
+        if args.mldepth is not None:
+            args.no_restart = True
         workdir = RUN_ROOT / f"earth_{label}"
         if workdir.exists():
             shutil.rmtree(workdir, ignore_errors=True)
@@ -105,6 +115,9 @@ def main() -> None:
                 "NHDIFF@oceanmod_namelist": "1",
                 "HDIFFK@oceanmod_namelist": f"{args.hdiffk:.6e}",
             }
+        if args.mldepth is not None:
+            kwargs["mldepth"] = args.mldepth
+            report["mldepth_m"] = args.mldepth
         if not args.no_restart:
             restart = find_restart(BASE_RUN)
             if restart:
