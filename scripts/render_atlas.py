@@ -193,10 +193,30 @@ def main() -> None:
                    font, bold, handles=detailed_handles + mask_handle,
                    subtitle=f"色付き＝陸の{area:.0f}%（面積重み）。ここは{lvl_label}なので相対的に確実")
 
-    # === 4. 注目地方のクローズアップ（デラドゥア狭海・イノン一帯）===
+    # === 3.5 一致度で塗りつぶした主題図（気候色を使わず合意の型だけで塗る）===
+    at_colors = {4: "#2c6e3f", 2: "#7fb069", 1: "#7fb069", 3: "#d99a2b", 0: "#c22f23"}
+    at_rgb = np.broadcast_to(OCEAN, (h, w, 3)).copy()
+    for v, c in at_colors.items():
+        at_rgb[land & (agreement_type_05 == v)] = hex_rgb(c)
+    fig, ax = plt.subplots(figsize=(14.5, 6.8), dpi=200)
+    ax.imshow(at_rgb, extent=extent, origin="upper", interpolation="nearest")
+    ah = [
+        Patch(facecolor="#2c6e3f", label=f"3系一致（確実）{area_pct(agreement_type_05 == 4):.0f}%"),
+        Patch(facecolor="#7fb069", label=f"類似地含む2系一致 {area_pct(np.isin(agreement_type_05, [1, 2])):.0f}%"),
+        Patch(facecolor="#d99a2b", label=f"ML+物理のみ（係争）{area_pct(agreement_type_05 == 3):.0f}%"),
+        Patch(facecolor="#c22f23", label=f"3系バラバラ {area_pct(agreement_type_05 == 0):.0f}%"),
+    ]
+    finish(fig, ax, "agreement_only.png",
+           "一致度だけで塗った図 — 気候の色ではなく「どれだけ確実か」",
+           font, bold, handles=ah,
+           subtitle="緑＝信じてよい / 橙＝係争（基礎場族 vs 類似地）/ 赤＝全バラバラ")
+
+    # === 4. 注目地方のクローズアップ ===
     regions = {
+        "will": ("ウィル（乾燥設定・類似地と純物理が支持）", (-145, -100, 8, 45)),
+        "inon": ("イノン一帯（温帯設定・稲の原産地。MLは設定と一致・類似地は反対）", (-58, -28, 10, 36)),
+        "shanteriya": ("シャンテリャ（3系一致79%で温帯・設定論争ほぼ決着）", (-48, -14, 14, 40)),
         "deladua": ("デラドゥア狭海（寒流が争点・部分類似推論が正）", (-125, -60, 25, 72)),
-        "inon": ("イノン一帯（出界最大の係争・3系一致わずか7%）", (-58, -28, 12, 36)),
     }
     for key, (title, (lon0, lon1, la0, la1)) in regions.items():
         cols = np.where((lon_05 >= lon0) & (lon_05 <= lon1))[0]
