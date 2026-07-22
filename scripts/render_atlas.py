@@ -172,26 +172,49 @@ def main() -> None:
            font, bold, handles=ch,
            subtitle="3系一致29.7% / 類似地含む2系12.7% / ML+物理のみ52.3%（係争）/ 全不一致5.3%")
 
-    # === 3. 一致度段階ごとの灰色化図（技法×段階）===
-    # 段階: L3=3系一致のみ残す / L2=類似地を含む2系以上 / L1=非全不一致（何らかの2系一致以上）
-    levels = {
-        "L3_unanimous": ("3系一致セルのみ", agreement_type_05 == 4),
-        "L2_cross": ("類似地を含む2系以上一致", np.isin(agreement_type_05, [4, 2, 1])),
-        "L1_any": ("何らかの2系以上一致（全不一致を除く）", agreement_type_05 >= 1),
-    }
-    for tech in ("ml", "analog", "physics"):
-        cls05 = upsample_05(data[f"{tech}_detailed"]).astype(np.int16)
-        for lvl_key, (lvl_label, keep) in levels.items():
-            grey = land & ~keep
-            fig, ax = plt.subplots(figsize=(14.5, 6.8), dpi=200)
-            ax.imshow(paint(cls05, land, detailed_palette, MODEL_CODES, grey_mask=grey),
-                      extent=extent, origin="upper", interpolation="nearest")
-            area = area_pct(keep)
-            mask_handle = [Patch(facecolor="#666660", label="濃灰=非該当（薄灰TUツンドラとは別）")]
-            finish(fig, ax, f"graded_{tech}_{lvl_key}.png",
-                   f"{TECH_NAMES[tech]} — {lvl_label}だけ残した図",
-                   font, bold, handles=detailed_handles + mask_handle,
-                   subtitle=f"色付き＝陸の{area:.0f}%（面積重み）。ここは{lvl_label}なので相対的に確実")
+    # === 3. 一致部分の抜き出し（大分類で判定・非冗長な構造）===
+    # 一致は**大分類**で定義されるので、図も大分類で描く（詳細15分類だと同じ大分類でも
+    # 技法ごとに細分が違い、3系一致なのに3枚が別画像になってしまう——という混乱を避ける）。
+    #   全一致(type4): 1図（全員同じ大分類なので1枚で足りる）
+    #   2一致: 3図（ML×物理=type3 / ML×類似地=type2 / 類似地×物理=type1）ペアの合意大分類
+    #   1一致(=そのまま): 各手法の単体図（§1で出済み）
+    ml_b = upsample_05(data["ml_broad"]).astype(np.int16)
+    analog_b = upsample_05(data["analog_broad"]).astype(np.int16)
+    consensus_b = upsample_05(data["consensus_broad"]).astype(np.int16)
+    mask_handle = [Patch(facecolor="#666660", label="濃灰=非該当（薄灰E寒帯とは別）")]
+
+    def paint_broad_keep(field_b, keep):
+        """大分類fieldを、keepセルだけ色・他は灰色で塗る."""
+        rgb = np.broadcast_to(OCEAN, (land.shape) + (3,)).copy()
+        show = land & keep & (field_b >= 0)
+        rgb[show] = broad_palette[field_b[show]]
+        rgb[land & ~keep] = MASK
+        return rgb
+
+    # 全一致（3系）— 1図。全員同じなので合意大分類で塗る
+    keep4 = agreement_type_05 == 4
+    fig, ax = plt.subplots(figsize=(14.5, 6.8), dpi=200)
+    ax.imshow(paint_broad_keep(consensus_b, keep4), extent=extent, origin="upper", interpolation="nearest")
+    finish(fig, ax, "agree_unanimous.png",
+           f"全一致（3手法とも同じ大分類）— 陸の{area_pct(keep4):.0f}%",
+           font, bold, handles=broad_handles + mask_handle,
+           subtitle="3手法が同じ大分類を出した場所。最も確実。1枚で足りる（3手法とも同じ絵になるから）")
+
+    # 2一致 — 3ペア。それぞれの合意した大分類で塗る
+    pairs = [
+        ("pair_ml_physics", "ML × 純物理（同族）", agreement_type_05 == 3, ml_b,
+         "基礎場を共有する2手法の一致。独立確認ではない点に注意"),
+        ("pair_ml_analog", "ML × 類似地（族またぎ）", agreement_type_05 == 2, ml_b,
+         "性格の違う2手法の一致。族またぎなので比較的意味がある"),
+        ("pair_analog_physics", "類似地 × 純物理（族またぎ）", agreement_type_05 == 1, analog_b,
+         "性格の違う2手法の一致"),
+    ]
+    for key, label, keep, field_b, note in pairs:
+        fig, ax = plt.subplots(figsize=(14.5, 6.8), dpi=200)
+        ax.imshow(paint_broad_keep(field_b, keep), extent=extent, origin="upper", interpolation="nearest")
+        finish(fig, ax, f"{key}.png",
+               f"2一致：{label}が一致する場所 — 陸の{area_pct(keep):.0f}%",
+               font, bold, handles=broad_handles + mask_handle, subtitle=note)
 
     # === 3.5 一致度で塗りつぶした主題図（気候色を使わず合意の型だけで塗る）===
     at_colors = {4: "#2c6e3f", 2: "#7fb069", 1: "#7fb069", 3: "#d99a2b", 0: "#c22f23"}
