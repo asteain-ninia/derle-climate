@@ -77,6 +77,13 @@ def main() -> None:
     with np.load(GEO_05) as z:
         land05 = np.asarray(z["land"]).astype(bool)
 
+    # 「詳細15分類でも3系一致」するセル（合意×15分類レイヤー用）。
+    # 合意の型(agreement_type)は大分類での判定なので、詳細まで全員一致する所は
+    # さらに狭い。ここが「最も強い意味での確定」になる。
+    ml_d, an_d, ph_d = d["ml_detailed"], d["analog_detailed"], d["physics_detailed"]
+    consensus_detailed = np.where((ml_d == an_d) & (an_d == ph_d) & (ml_d >= 0), ml_d, -1)
+    d["consensus_detailed"] = consensus_detailed
+
     h1, w1 = d["land"].shape          # 1° (180,360)
     h5, w5 = land05.shape             # 0.5° (360,720)
 
@@ -107,6 +114,7 @@ def main() -> None:
         "analog_detailed": b64_u8(d["analog_detailed"]),
         "physics_detailed": b64_u8(d["physics_detailed"]),
         "consensus_broad": b64_u8(d["consensus_broad"]),
+        "consensus_detailed": b64_u8(d["consensus_detailed"]),
         "agreement_type": b64_u8(d["agreement_type"]),
         "ml_in": b64_bits(d["ml_in"].astype(bool)),
         "analog_in": b64_bits(d["analog_in"].astype(bool)),
