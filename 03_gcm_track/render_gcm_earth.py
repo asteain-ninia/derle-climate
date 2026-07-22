@@ -46,6 +46,8 @@ def main() -> None:
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--last-years", type=int, default=30)
     parser.add_argument("--label", default="earth_minimal")
+    parser.add_argument("--resolution", default="T21", help="図タイトル表示用")
+    parser.add_argument("--ceiling", type=float, default=87.0, help="解像度天井（大分類）タイトル用")
     args = parser.parse_args()
 
     from netCDF4 import Dataset
@@ -109,7 +111,7 @@ def main() -> None:
 
     fig, axes = plt.subplots(2, 2, figsize=(17, 9.2), dpi=130)
     for ax, rgb, title in (
-        (axes[0, 0], paint(gcm_broad), f"ExoPlaSim T21（地形のみ・60年平衡・ゼロショット）"),
+        (axes[0, 0], paint(gcm_broad), f"ExoPlaSim {args.resolution}（地形のみ・平衡・ゼロショット）"),
         (axes[0, 1], paint(obs_broad), "観測 Köppen–Geiger 1991–2020"),
         (axes[1, 0], agree, f"一致（緑）/ 不一致（赤） — 面積重み一致率 {accuracy:.1f}%"),
     ):
@@ -130,7 +132,8 @@ def main() -> None:
         text.set_fontsize(8)
 
     fig.suptitle(
-        "GCM地球検証: ExoPlaSim（フィット0）vs 観測 — 一致率61.9%はT21天井87.0%の71%",
+        f"GCM地球検証: ExoPlaSim {args.resolution}（フィット0）vs 観測 — "
+        f"一致率{accuracy:.1f}%は{args.resolution}天井{args.ceiling:.0f}%の{accuracy/args.ceiling*100:.0f}%",
         fontproperties=font, fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     out = REPO / "outputs" / "gcm_scores" / f"map_{args.label}.png"
