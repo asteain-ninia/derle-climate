@@ -223,12 +223,30 @@ def plot_metrics(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sweep Shukkai global mean temperature at fixed geography")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument(
+        "--precip-sensitivity", type=float, default=0.0,
+        help="全球陸地平均降水の温度連動（%%/°C）。0.0=690mm固定（既定・従来挙動）。"
+        "正値なら target = base * (1 + sens/100 * (T - 8°C)) で温暖化に伴い湿潤化する。"
+        "全球平均降水の水文感度は観測で約2〜3%%/°C（エネルギー制約）。",
+    )
+    parser.add_argument(
+        "--out-suffix", type=str, default="",
+        help="出力ディレクトリ・アーカイブ名に付ける接尾辞（固定版と連動版を別フォルダに分けるため）。",
+    )
     args = parser.parse_args()
     config = load_json(ROOT / "config" / "v11_shukkai.json")
     sweep_config = load_json(ROOT / "config" / "v11_shukkai_temperature_sweep.json")
     temperatures = [float(value) for value in sweep_config["global_mean_temperature_c"]]
     scenario = str(sweep_config["scenario"])
-    output_dir = ROOT / sweep_config["paths"]["output_dir"]
+    precip_sensitivity = float(args.precip_sensitivity)
+    reference_temperature_c = float(config["shukkai"]["global_mean_c"])  # 690mmを定義する基準温度
+    base_land_precip_mm = float(config["shukkai"]["target_land_precip_mm"])
+
+    def precip_target_for(mean_temperature: float) -> float:
+        """温度連動の陸地平均降水目標。sens=0なら基準値のまま（固定）。"""
+        return base_land_precip_mm * (1.0 + precip_sensitivity / 100.0 * (mean_temperature - reference_temperature_c))
+
+    output_dir = ROOT / (sweep_config["paths"]["output_dir"] + args.out_suffix)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     geography_path = ROOT / sweep_config["paths"]["geography"]
@@ -276,8 +294,10 @@ def main() -> None:
     font = low_physics["fp"]
     bold_font = low_physics["fpb"]
     for mean_temperature in temperatures:
+        land_precip_target = precip_target_for(mean_temperature)
         run_config = copy.deepcopy(config)
         run_config["shukkai"]["global_mean_c"] = mean_temperature
+        run_config["shukkai"]["target_land_precip_mm"] = land_precip_target
         low_base = low_physics["simulate_core_v10"](
             low_land,
             low_ocean,
@@ -285,7 +305,7 @@ def main() -> None:
             low_sst,
             mean_temperature,
             float(planet_template["axial_tilt_deg"]),
-            float(planet_template["target_land_precip_mm"]),
+            land_precip_target,
             months=int(planet_template["months"]),
             niter=int(planet_template["iterations"]),
         )
@@ -332,10 +352,19 @@ def main() -> None:
             "profiles": profiles,
             "consistency_audit": audit,
         }
+        # 月別気温Tm・月別降水Pm（雨温図の一次データ）を丸ごと保存し、以後の月別由来指標
+        # （海氷の冬夏・生育期間・モンスーン時期・任意のケッペン再計算・各セル雨温図）を
+        # GPU再計算なしで導けるようにする。result["Tm"]/["Pm"]=(12,H,W)。
+        monthly_temperature = np.asarray(result["Tm"], dtype=np.float32)
+        monthly_precipitation = np.asarray(result["Pm"], dtype=np.float32)
+        coldest_month_temperature = monthly_temperature.min(axis=0)  # 冬海氷=Tcold<-1.8
+        warmest_month_temperature = monthly_temperature.max(axis=0)  # 夏(周年)海氷=Twarm<-1.8
         annual_outputs[tag] = {
             "K": np.asarray(result["K"], dtype=np.int16).copy(),
             "Tann": np.asarray(result["Tann"], dtype=np.float32).copy(),
             "P": np.asarray(result["P"], dtype=np.float32).copy(),
+            "Tcold": coldest_month_temperature.copy(),
+            "Twarm": warmest_month_temperature.copy(),
         }
         np.savez_compressed(
             output_dir / f"annual_climate_{tag}.npz",
@@ -346,6 +375,10 @@ def main() -> None:
             K=annual_outputs[tag]["K"],
             Tann=annual_outputs[tag]["Tann"],
             P=annual_outputs[tag]["P"],
+            Tcold=annual_outputs[tag]["Tcold"],
+            Twarm=annual_outputs[tag]["Twarm"],
+            Tm=monthly_temperature,   # 月別気温(12,H,W) — 雨温図・月別由来指標の一次データ
+            Pm=monthly_precipitation, # 月別降水(12,H,W)
         )
         plot_single_class_map(
             annual_outputs[tag]["K"],
@@ -368,6 +401,9 @@ def main() -> None:
         "device": args.device,
         "scenario": scenario,
         "temperatures_c": temperatures,
+        "precip_sensitivity_pct_per_c": precip_sensitivity,
+        "reference_temperature_c": reference_temperature_c,
+        "base_land_precip_mm": base_land_precip_mm,
         "controlled_variables": sweep_config["controlled_variables"],
         "interpretation": sweep_config["interpretation"],
         "runs": summaries,
