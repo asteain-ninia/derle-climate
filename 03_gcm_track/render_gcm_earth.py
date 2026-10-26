@@ -28,7 +28,11 @@ if not REPO.exists():
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "03_gcm_track"))
 
-SECONDS_PER_YEAR = 86400.0 * 360.0
+# 暦は**ランごとに違う**（出界正典480日 / 地球型360日）。この定数は
+# 「namelistが読めなかった場合の従来既定」に降格した。実値は run_calendar から取る
+# （2026-07-23: ExoPlaSimがrotationperiodに応じてN_DAYS_PER_YEARを黙って書き換える罠）。
+DEFAULT_DAYS_PER_YEAR = 360.0
+SECONDS_PER_YEAR = 86400.0 * DEFAULT_DAYS_PER_YEAR
 MM_PER_M = 1000.0
 BROAD_LABELS = {"A": "熱帯", "B": "乾燥", "C": "温帯", "D": "冷帯", "E": "寒帯", "H": "高山"}
 BROAD_COLORS = {"A": "#238b45", "B": "#e2582e", "C": "#3db7b3",

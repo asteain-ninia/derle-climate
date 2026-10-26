@@ -31,8 +31,15 @@ REPO = Path("/mnt/e/WORKSPACE/derle-climate")
 if not REPO.exists():  # Windows から実行された場合
     REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-SECONDS_PER_YEAR = 86400.0 * 360.0  # PlaSim暦は360日
+from run_calendar import run_seconds_per_year  # noqa: E402 — パス設定後に読む
+
+# 暦は**ランごとに違う**（出界正典480日 / 地球型360日）。この定数は
+# 「namelistが読めなかった場合の従来既定」に降格した。実値は run_calendar から取る
+# （2026-07-23: ExoPlaSimがrotationperiodに応じてN_DAYS_PER_YEARを黙って書き換える罠）。
+DEFAULT_DAYS_PER_YEAR = 360.0
+SECONDS_PER_YEAR = 86400.0 * DEFAULT_DAYS_PER_YEAR
 MM_PER_M = 1000.0
 
 # 重点地域ゲート（**GCM出力を見る前に**確定させたもの。config/earth_analog_regions.json 準拠）
@@ -137,6 +144,31 @@ def peak_month(monthly_precip, mask, weights):
     return int(series.argmax()), series
 
 
+def harmonic_peak_month(monthly_precip, mask, weights):
+    """第1年周調和の位相から最大雨月を推定する（0〜12の連続値と月インデックス）.
+
+    argmax月は窓の取り方・平衡状態に敏感すぎることが実測で判明した
+    （同一構成でも暖スタート0/5 vs 冷スタート4/5。`reports/GCM_TRACK_2026-07-21.md`）。
+    年周期の正弦成分の位相は系列全体を使うため、単月のノイズで飛ばない。
+
+    返り値: (連続ピーク位置 0〜12, 月インデックス 0-11, 振幅比 amp1/mean, 月別系列)
+    振幅比が小さい（≲0.1）場合は年周期性自体が弱く、位相判定は信頼できない。
+    """
+    series = np.array([
+        float(np.average(monthly_precip[month][mask], weights=weights[mask]))
+        for month in range(12)
+    ])
+    angles = 2.0 * np.pi * (np.arange(12) + 0.5) / 12.0  # 月中心
+    cos_part = float((series * np.cos(angles)).sum())
+    sin_part = float((series * np.sin(angles)).sum())
+    phase = np.arctan2(sin_part, cos_part) % (2.0 * np.pi)
+    peak_continuous = float(phase * 12.0 / (2.0 * np.pi))
+    month_index = int(peak_continuous) % 12
+    mean = float(series.mean())
+    amplitude_ratio = float(2.0 * np.hypot(cos_part, sin_part) / 12.0 / max(mean, 1e-9))
+    return peak_continuous, month_index, amplitude_ratio, series
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score a GCM Earth run against observations")
     parser.add_argument("--run-dir", required=True)
@@ -156,6 +188,7 @@ def main() -> None:
     run_dir = Path(args.run_dir)
     label = args.label or run_dir.name
     files = run_outputs(run_dir)
+    seconds_per_year = run_seconds_per_year(run_dir, DEFAULT_DAYS_PER_YEAR)
     if not files:
         raise SystemExit(f"{run_dir} に MOST.*.nc がない")
     files = files[-args.last_years:]
@@ -166,7 +199,7 @@ def main() -> None:
             lat = np.asarray(ds.variables["lat"][:], dtype=float)
             lon = np.asarray(ds.variables["lon"][:], dtype=float)
             tas = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-            pr = np.asarray(ds.variables["pr"][:], dtype=float) * SECONDS_PER_YEAR * MM_PER_M / 12.0
+            pr = np.asarray(ds.variables["pr"][:], dtype=float) * seconds_per_year * MM_PER_M / 12.0
             if tas.shape[0] != 12:
                 continue
             monthly_t.append(tas)
@@ -325,10 +358,16 @@ def main() -> None:
             if not mask.any():
                 phases.append({"name": gate["name"], "status": "no_cells"})
                 continue
-            peak, _ = peak_month(precip_monthly, mask, weights)
+            argmax_peak, _ = peak_month(precip_monthly, mask, weights)
+            peak_cont, peak, amp_ratio, _ = harmonic_peak_month(precip_monthly, mask, weights)
             low, high = gate["peak_month_range"]
             ok_phase = (low <= peak <= high) if low <= high else (peak >= low or peak <= high)
+            # 判定は第1年周調和位相（2026-07-23切替。argmax月は窓に敏感すぎた）
             phases.append({"name": gate["name"], "peak_month_0based": peak,
+                           "harmonic_peak_continuous": round(peak_cont, 2),
+                           "argmax_month_0based": argmax_peak,
+                           "annual_harmonic_amplitude_ratio": round(amp_ratio, 3),
+                           "phase_estimator": "first_annual_harmonic",
                            "expected_range": gate["peak_month_range"], "pass": bool(ok_phase)})
         wet = valid & box_mask(CONTRAST_GATE["wet_box"], lat2d, lon2d)
         dry = valid & box_mask(CONTRAST_GATE["dry_box"], lat2d, lon2d)

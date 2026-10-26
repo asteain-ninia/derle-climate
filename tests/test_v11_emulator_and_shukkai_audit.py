@@ -121,7 +121,9 @@ def test_highres_saved_arrays_are_complete_and_close_monthly_precipitation() -> 
 def test_temperature_sweep_uses_worldsmith_temperature_as_external_input() -> None:
     config = load_json(ROOT / "config" / "v11_shukkai_temperature_sweep.json")
     summary = load_json(ROOT / "outputs" / "v11_shukkai_temperature_sweep" / "summary.json")
-    temperatures = [2.0, 5.0, 8.0, 11.0, 14.0]
+    # 2026-07-22 に 1°C 刻み（2〜20°C・19点）へ拡張（コミット c5da061）。
+    # 意図: 温度は WorldSmith からの外生入力であり、ロアへの逆フィットではない。
+    temperatures = [float(t) for t in range(2, 21)]
     assert config["global_mean_temperature_c"] == temperatures
     assert summary["temperatures_c"] == temperatures
     controlled = summary["controlled_variables"]
@@ -178,9 +180,10 @@ def test_temperature_sweep_has_expected_thermal_response_without_lore_fit() -> N
     assert all(left > right for left, right in zip(global_polar, global_polar[1:]))
     assert all(left < right for left, right in zip(global_arid, global_arid[1:]))
     assert all(left <= right for left, right in zip(derle_tropical, derle_tropical[1:]))
-    assert runs[2]["consistency_audit"]["checks"]["rutia_tropical_majority"] is True
-    assert runs[2]["consistency_audit"]["checks"]["derle_not_tropical"] is True
-    assert runs[3]["consistency_audit"]["checks"]["derle_not_tropical"] is False
+    # 1°C刻み化後: 8°C は index 6、9°C は index 7（2°C始まり）
+    assert runs[6]["consistency_audit"]["checks"]["rutia_tropical_majority"] is True
+    assert runs[6]["consistency_audit"]["checks"]["derle_not_tropical"] is True
+    assert runs[7]["consistency_audit"]["checks"]["derle_not_tropical"] is False
 
 
 def test_koppen_northern_summer_window_is_april_through_september() -> None:

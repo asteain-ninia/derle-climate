@@ -68,7 +68,9 @@ def main() -> None:
 
     started = time.perf_counter()
     WIN_OUTPUT.mkdir(parents=True, exist_ok=True)
-    summary_path = WIN_OUTPUT / f"spinup_summary_{args.mode}.json"
+    # suffix を含めないと T21/T42 が同名になり互いに上書きする（実害確認済み:
+    # T21 minimal 60年の summary は T42 ランに上書きされて失われた）
+    summary_path = WIN_OUTPUT / f"spinup_summary_{args.mode}{args.suffix}.json"
     report: dict[str, object] = {
         "status": "started",
         "mode": args.mode,
@@ -102,7 +104,11 @@ def main() -> None:
             shutil.rmtree(workdir, ignore_errors=True)
         resume_from = None
         if args.resume:
-            rests = sorted(workdir.glob("MOST_REST.*"))
+            # **名前順は誤り**: --resume 後のランは番号を0から振り直すので、
+            # 2回目の再開で名前順 max を取ると古い状態（例: 60年ランの33年目）から
+            # 黙って再開して以後の年を捨てる。必ず mtime で最新を選ぶ
+            # （MOST.*.nc の採点と同じ理由。2026-07-23に実害を確認）。
+            rests = sorted(workdir.glob("MOST_REST.*"), key=lambda p: p.stat().st_mtime)
             if not rests:
                 raise SystemExit(f"{workdir} にリスタートがない。--resume は使えない")
             resume_from = str(rests[-1])

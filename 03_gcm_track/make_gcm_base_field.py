@@ -32,7 +32,11 @@ if not REPO.exists():
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "03_gcm_track"))
 
-SECONDS_PER_YEAR = 86400.0 * 360.0  # PlaSim暦は360日
+# 暦は**ランごとに違う**（出界正典480日 / 地球型360日）。この定数は
+# 「namelistが読めなかった場合の従来既定」に降格した。実値は run_calendar から取る
+# （2026-07-23: ExoPlaSimがrotationperiodに応じてN_DAYS_PER_YEARを黙って書き換える罠）。
+DEFAULT_DAYS_PER_YEAR = 360.0
+SECONDS_PER_YEAR = 86400.0 * DEFAULT_DAYS_PER_YEAR
 MM_PER_M = 1000.0
 FORBIDDEN = ("earth_control",)  # 観測由来の境界条件15本を持つラン
 
@@ -58,9 +62,11 @@ def main() -> None:
         )
 
     from netCDF4 import Dataset
+    from run_calendar import run_seconds_per_year
     from score_gcm_earth import regrid_to_1deg, run_outputs
 
     files = run_outputs(run_dir)[-args.last_years:]
+    seconds_per_year = run_seconds_per_year(run_dir, DEFAULT_DAYS_PER_YEAR)
     if not files:
         raise SystemExit(f"{run_dir} に MOST.*.nc がない")
     monthly_t, monthly_p = [], []
@@ -69,7 +75,7 @@ def main() -> None:
             lat = np.asarray(ds.variables["lat"][:], dtype=float)
             lon = np.asarray(ds.variables["lon"][:], dtype=float)
             t = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-            p = np.asarray(ds.variables["pr"][:], dtype=float) * SECONDS_PER_YEAR * MM_PER_M / 12.0
+            p = np.asarray(ds.variables["pr"][:], dtype=float) * seconds_per_year * MM_PER_M / 12.0
             if t.shape[0] == 12:
                 monthly_t.append(t)
                 monthly_p.append(p)

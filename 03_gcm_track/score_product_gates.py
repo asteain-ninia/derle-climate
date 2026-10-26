@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "03_gcm_track"))
 
 from score_gcm_earth import (  # noqa: E402 — パス設定後に読む必要がある
     CONTRAST_GATE, PHASE_GATES, REGION_GATES, box_mask,
-    coarsen_to_gaussian_and_back, peak_month,
+    coarsen_to_gaussian_and_back, harmonic_peak_month, peak_month,
 )
 
 
@@ -100,10 +100,16 @@ def main() -> None:
             if not mask.any():
                 phases.append({"name": gate["name"], "status": "no_cells"})
                 continue
-            peak, _ = peak_month(precip_monthly, mask, weights)
+            argmax_peak, _ = peak_month(precip_monthly, mask, weights)
+            peak_cont, peak, amp_ratio, _ = harmonic_peak_month(precip_monthly, mask, weights)
             low, high = gate["peak_month_range"]
             ok = (low <= peak <= high) if low <= high else (peak >= low or peak <= high)
+            # 判定は第1年周調和位相（2026-07-23切替。argmax月は窓に敏感すぎた）
             phases.append({"name": gate["name"], "peak_month_0based": peak,
+                           "harmonic_peak_continuous": round(peak_cont, 2),
+                           "argmax_month_0based": argmax_peak,
+                           "annual_harmonic_amplitude_ratio": round(amp_ratio, 3),
+                           "phase_estimator": "first_annual_harmonic",
                            "expected_range": gate["peak_month_range"], "pass": bool(ok)})
         wet = valid & box_mask(CONTRAST_GATE["wet_box"], lat2d, lon2d)
         dry = valid & box_mask(CONTRAST_GATE["dry_box"], lat2d, lon2d)
