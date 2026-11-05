@@ -20,3 +20,12 @@ docs/codex_session_2026-07-16/
 *.bak
 *.bak.json
 
+
+# 世界織機 (Artifexian「The WorldSmith」の日本語版) の表計算。配布条件が不明なので公開しない。
+# 値は 01_source/世界織機の値.md に書き写してある。ファイルはディスクに残す
+01_source/The WorldSmith 5.00 -derle.xlsx
+01_source/出界図・世界織機セット.zip
+
+# ファイル図鑑屋とのやり取りの手紙 (公開しない。ディスクには残す)
+お手紙_*.md
+お返事_*.md
